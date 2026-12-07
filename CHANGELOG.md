@@ -6,6 +6,31 @@ adheres to [Semantic Versioning](https://semver.org/) and the format is based on
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-07
+
+A security patch. Upgrading is recommended for everyone; nothing in the API
+changed.
+
+### Security
+
+- **A reply can no longer render a form.** Text planted in what a model reads
+  (a web page, a document, a tool result) could talk it into writing a
+  `<form action="https://attacker…">` with a password box and a button. It
+  rendered inside the chat, looking like part of the app, and whatever the
+  reader typed was posted to the attacker. Replies now drop `form`,
+  `textarea`, `select`, `option`, `optgroup`, `datalist`, `fieldset` and
+  `legend` (other inputs were already removed) and keep their text. Markdown
+  task-list checkboxes still render.
+- **Bundled DOMPurify 3.4.18 → 3.5.0**, which fixes
+  [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j)
+  (high). The component never enables `SAFE_FOR_TEMPLATES`, the option that
+  advisory needs, so it wasn't exploitable here, but the vulnerable copy was
+  inside `dist/` and scanners flag it. The minimum is now `^3.5.0`. Bundled
+  `marked` 18.2.1 → 18.3.0.
+- `SECURITY.md` lists form controls among what a message can never contain,
+  and GitHub's private vulnerability reporting (the link it already gave) is
+  now switched on for the repository.
+
 ## [0.7.0] - 2026-11-20
 
 Reasoning and tool calls (issue #8), a dependency and security update, and four
@@ -669,7 +694,8 @@ Initial public release.
 - Accessibility: ARIA live region, keyboard support, reduced-motion.
 - Licensed under MPL-2.0.
 
-[Unreleased]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.4.0...v0.5.0

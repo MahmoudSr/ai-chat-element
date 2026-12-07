@@ -183,7 +183,8 @@ slots), `has-earlier` (older messages exist: shows "Load earlier messages" at th
 fires `ai-chat:load-earlier`; clear it at the first message), `load-earlier`
 (`scroll` default — loads as the reader nears the top, button too — or `button`
 — only on click), `allow-images` (render images in replies — off by default because a model-written
-image URL can leak data; off, images show as alt text), `image-hosts`
+image URL can leak data; off, images show as alt text; forms and form controls in a
+reply are always removed, text kept, so a reply can't collect input), `image-hosts`
 (space-separated URL prefixes images may load from with `allow-images`; only
 `https:`; array property `.imageHosts`), `reasoning` (`collapsed` default — a
 one-line "Thought for 12s" the reader can open — `expanded`, or `hidden`; how a
