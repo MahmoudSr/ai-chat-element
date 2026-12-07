@@ -47,6 +47,10 @@ That shapes what counts as a vulnerability here:
   referrer. Links always carry `rel="noopener noreferrer"`. A way to make a
   rendered message fetch a URL without the user clicking is a vulnerability.
   (Covered in `test/image-exfiltration.test.ts`.)
+- **A message can't collect input.** Forms and form controls (`form`,
+  `textarea`, `select`, text inputs…) are removed and their text kept, so a
+  planted "re-enter your password" form can't post anything anywhere. Only
+  Markdown task-list checkboxes survive. (Covered in `test/markdown.test.ts`.)
 - Any way the component itself leaks data across conversations or instances, or
   mishandles a `signal`/abort such that a stopped stream keeps running.
 
