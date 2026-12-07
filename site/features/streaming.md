@@ -32,7 +32,10 @@ from its fence, just without colours.
 A reply is model output, and a model can be talked into writing anything. So
 the Markdown is sanitized, and **nothing in a reply loads a URL by itself**:
 images show as their alt text, and `style`, `srcset`, media and SVG images are
-stripped. Links open with `rel="noopener noreferrer"`.
+stripped. Links open with `rel="noopener noreferrer"`. A reply can't collect
+input either: forms and their fields are removed and their text kept, so a
+planted "re-enter your password" form can't send anything anywhere. Markdown
+task-list checkboxes stay.
 
 That blocks "image exfiltration", where a reply hides data in an image URL
 that leaks the moment it loads. If your replies need pictures, allow them and
