@@ -43,3 +43,4 @@ meet, the component fires an event and lets your app decide.
 - Pick your framework: [HTML](./frameworks/html), [React](./frameworks/react),
   [Vue](./frameworks/vue), [Angular](./frameworks/angular),
   [Svelte](./frameworks/svelte).
+- [Use with AI](./use-with-ai): let Claude, Cursor or Copilot write the code.

@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type HeadConfig } from 'vitepress';
+import { DEFAULT_LABELS } from '../../src/labels.ts';
+import { extractApi } from '../reference/extract.ts';
+import { markdownPath, pageToMarkdown } from '../reference/markdown.ts';
 
 /**
  * Docs site for ai-chat-element.
@@ -22,6 +26,7 @@ const docsSidebar = [
       { text: 'Install', link: '/guide/install' },
       { text: 'Quick start', link: '/guide/quick-start' },
       { text: 'TypeScript', link: '/guide/typescript' },
+      { text: 'Use with AI', link: '/guide/use-with-ai' },
     ],
   },
   {
@@ -112,6 +117,10 @@ function seoHead(relativePath: string, title: string, description: string, isNot
   const image = SITE + 'og.png';
   const head: HeadConfig[] = [
     ['link', { rel: 'canonical', href: url }],
+    // The same page as plain Markdown (the home page has no text to copy).
+    ...(relativePath === 'index.md'
+      ? []
+      : [['link', { rel: 'alternate', type: 'text/markdown', href: SITE + relativePath }] as HeadConfig]),
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'ai-chat-element' }],
     ['meta', { property: 'og:title', content: title }],
@@ -170,6 +179,33 @@ function readDescription(file: string) {
   return m ? (JSON.parse(m[1]) as string) : '';
 }
 
+/** One docs page as plain Markdown, or undefined if there is no such page. */
+function pageMarkdown(srcDir: string, rel: string) {
+  const file = path.join(srcDir, rel);
+  if (rel === 'index.md' || !file.startsWith(path.resolve(srcDir) + path.sep) || !fs.existsSync(file)) return;
+  const src = (f: string) => fs.readFileSync(path.join(srcDir, '../src', f), 'utf8');
+  return pageToMarkdown({
+    path: rel,
+    source: fs.readFileSync(file, 'utf8'),
+    types: src('types.ts'),
+    site: SITE,
+    api: extractApi({
+      styles: src('styles.ts'),
+      chat: src('ai-chat.ts'),
+      icons: src('icons.ts'),
+      labels: DEFAULT_LABELS as unknown as Record<string, string>,
+    }),
+  });
+}
+
+/** Every page next to its HTML as .md: /guide/install and /guide/install.md. */
+function writeMarkdownPages(srcDir: string, outDir: string, pages: string[]) {
+  for (const rel of pages) {
+    const text = pageMarkdown(srcDir, rel);
+    if (text) fs.writeFileSync(path.join(outDir, rel), text);
+  }
+}
+
 /**
  * llms.txt: a map of the docs for AI assistants (llmstxt.org), built from the
  * sidebar so it lists exactly the pages the site has. llms-full.txt is
@@ -181,15 +217,14 @@ function writeLlmsTxt(srcDir: string, outDir: string) {
     '',
     `> ${DESCRIPTION}`,
     '',
-    `Install with \`npm install ai-chat-element\`; importing the package registers the \`<ai-chat>\` element, and setting its \`transport\` property connects it to a model. The complete integration guide, with every attribute, property, event, CSS variable, part, slot and label, is ${SITE}llms-full.txt.`,
+    `Install with \`npm install ai-chat-element\`; importing the package registers the \`<ai-chat>\` element, and setting its \`transport\` property connects it to a model. The links below are Markdown. The complete integration guide, with every attribute, property, event, CSS variable, part, slot and label, is ${SITE}llms-full.txt.`,
   ];
   for (const group of docsSidebar) {
     lines.push('', `## ${group.text}`, '');
     for (const item of group.items) {
       if (item.link.includes('#')) continue; // anchors into pages already listed
-      const rel = item.link.slice(1);
-      const file = path.join(srcDir, rel.endsWith('/') || rel === '' ? rel + 'index.md' : rel + '.md');
-      lines.push(`- [${item.text}](${SITE}${rel}): ${readDescription(file)}`);
+      const md = markdownPath(item.link);
+      lines.push(`- [${item.text}](${SITE}${md}): ${readDescription(path.join(srcDir, md))}`);
     }
   }
   lines.push(
@@ -229,7 +264,30 @@ export default defineConfig({
     ...seoHead(pageData.relativePath, title, description, pageData.isNotFound),
   ],
 
-  buildEnd: (siteConfig) => writeLlmsTxt(siteConfig.srcDir, siteConfig.outDir),
+  buildEnd: ({ srcDir, outDir, pages }) => {
+    writeMarkdownPages(srcDir, outDir, pages);
+    writeLlmsTxt(srcDir, outDir);
+  },
+
+  vite: {
+    plugins: [
+      {
+        // The dev server has no built .md files, so "Copy for AI" asks for one
+        // by header. Vite's own requests for a page's module never send it.
+        name: 'page-markdown',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const rel = (req.url ?? '').split('?')[0].slice(1);
+            if (!rel.endsWith('.md') || !req.headers.accept?.includes('text/markdown')) return next();
+            const text = pageMarkdown(fileURLToPath(new URL('..', import.meta.url)), rel);
+            if (!text) return next();
+            res.setHeader('content-type', 'text/markdown; charset=utf-8');
+            res.end(text);
+          });
+        },
+      },
+    ],
+  },
 
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/rivet.svg' }],

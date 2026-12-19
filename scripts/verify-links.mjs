@@ -38,6 +38,24 @@ if (!pages.includes('index.html')) {
 
 const broken = new Map();
 let count = 0;
+
+// The files for AI assistants: llms.txt, and the Markdown copy of every page.
+const texts = fs.readdirSync(dist, { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
+  .filter((f) => f === 'llms.txt' || f.endsWith('.md'));
+const docs = pages.filter((p) => !['index.html', '404.html', 'playground/index.html', 'examples/playground.html'].includes(p));
+for (const page of docs) {
+  const md = page.replace(/\.html$/, '.md');
+  if (!texts.includes(md)) broken.set(`/${md}`, [page]);
+}
+for (const file of texts) {
+  for (const [, raw] of fs.readFileSync(path.join(dist, file), 'utf8').matchAll(/\]\((https?:[^)\s]+)\)/g)) {
+    const url = new URL(raw);
+    if (url.origin !== SITE) continue;
+    count++;
+    if (!fileFor(url.pathname)) broken.set(url.pathname, [...(broken.get(url.pathname) ?? []), file]);
+  }
+}
+
 for (const page of pages) {
   const html = fs.readFileSync(path.join(dist, page), 'utf8');
   const base = `${SITE}/${page.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}`;
@@ -58,4 +76,4 @@ for (const [target, from] of broken) {
   console.error(`FAIL ${target}  (on ${from.length} page${from.length > 1 ? 's' : ''}, e.g. ${from[0]})`);
 }
 if (broken.size) process.exit(1);
-console.log(`verify:links: ${count} internal links on ${pages.length} pages all reach a real page and section`);
+console.log(`verify:links: ${count} internal links on ${pages.length} pages and ${texts.length} Markdown files all reach a real page and section`);

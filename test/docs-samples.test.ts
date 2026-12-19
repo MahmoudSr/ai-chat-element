@@ -81,7 +81,7 @@ describe('the samples people copy really work', () => {
     expect(r.error).toContain('500');
   });
 
-  it.each([['your-backend.md', backend], ['README.md', readme]])(
+  it.each([['your-backend.md', backend], ['README.md', readme], ['AI_USAGE.md', aiUsage]])(
     '%s: the server route talks to OpenAI and returns plain text',
     async (_name, md) => {
       const [code] = find(md, 'export async function POST');
