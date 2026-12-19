@@ -110,7 +110,9 @@ function hideCoveredCodes() {
     // middle and both ends on that line. (The upright bounding box's corners
     // fall outside rotated text and would land on a neighbour.)
     const strip = code.closest<HTMLElement>('.fd-strip')!;
-    const angle = (parseFloat(getComputedStyle(strip).getPropertyValue('--a')) || 0) * (Math.PI / 180);
+    // Its drawn angle, not --a: on a phone the strips lie flat.
+    const m = new DOMMatrix(getComputedStyle(strip).transform);
+    const angle = Math.atan2(m.b, m.a);
     const r = code.getBoundingClientRect();
     const cx = (r.left + r.right) / 2;
     const cy = (r.top + r.bottom) / 2;
@@ -275,7 +277,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
           <!-- The accessible name is this visible text (so voice control can
                say what it sees), plus the kind for screen readers. -->
           <b>{{ strip.name }}<span class="visually-hidden"> ({{ strip.kind }})</span></b>
-          <span>{{ strip.code }}</span>
+          <span>{{ strip.code }}<i v-if="i === sel" class="fd-dot" aria-hidden="true"></i></span>
         </span>
         <span
           v-for="(c, j) in strip.chips"
@@ -315,7 +317,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
           <a class="fd-go" :href="withBase('/guide/')">Get started</a>
         </div>
         <p class="fd-codes">
-          <span>{{ current.code }} {{ current.name }}<span class="fd-wide"> · scripted demo</span></span>
+          <span><span class="fd-wide">Scripted demo: </span>{{ current.code }} {{ current.name }}</span>
           <svg class="fd-rivet" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#b8bcc4"/><circle cx="16" cy="16" r="13" fill="none" stroke="#7d838d" stroke-width="2"/><circle cx="16" cy="16" r="7" fill="none" stroke="#9aa0a9" stroke-width="1"/><path d="M8.5 11.5a9 9 0 0 1 7.5-4.5" fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round" opacity=".8"/></svg>
           <span class="fd-accent"
             ><span class="fd-wide"><span class="fd-var">--ai-chat-accent</span>: </span
@@ -381,15 +383,17 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
   --lift: -12px;
   box-shadow: var(--fd-lift-high);
 }
-.fd-strip.is-out .fd-tab::after {
-  content: '';
+/* On the short code's line, not the name's: OPENROUTER fills the strip's width
+   and the dot covered its last letters. No `top`, so it stays on that line. */
+.fd-dot {
   position: absolute;
   right: 10px;
-  top: 12px;
   width: 12px;
   height: 12px;
   border-radius: 50%;
   background: var(--fd-ink);
+  /* Marks the selection even when the code beside it is covered and hidden. */
+  visibility: visible;
 }
 .fd-strip:focus-visible {
   outline: 3px solid var(--fd-ink);
@@ -438,9 +442,6 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
   --fd-ink: #16181d;
   --fd-ink-3: #5d6270;
   color: #16181d;
-}
-:global(.dark .fd-hero .fd-strip.is-out .fd-tab::after) {
-  background: #16181d;
 }
 
 /* ---- the pulled card: the product ---- */

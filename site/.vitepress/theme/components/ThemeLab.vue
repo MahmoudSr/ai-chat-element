@@ -304,6 +304,11 @@ onBeforeUnmount(() => (disposed = true));
   padding: 14px 16px;
   overflow-x: auto;
   font: 13px/1.6 var(--fd-mono);
+  /* Room for the longest output (11 lines: the tag, the style block and all
+     five variables) plus a scrollbar. Growing line by line moved the page
+     under the reader's hand while they used the controls. */
+  box-sizing: border-box;
+  height: calc(11 * 1.6em + 44px);
   color: #e6e8ee;
 }
 .tl-code code {

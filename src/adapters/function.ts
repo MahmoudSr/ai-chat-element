@@ -9,14 +9,19 @@ import type { ChatMessage, ChatTransport, StreamChunk } from '../types.js';
  *
  * @example
  * functionAdapter(async function* (messages, signal) {
- *   const res = await fetch('/api/chat', { method: 'POST', signal,
- *     body: JSON.stringify(messages) });
+ *   const res = await fetch('/api/chat', {
+ *     method: 'POST',
+ *     headers: { 'content-type': 'application/json' },
+ *     body: JSON.stringify(messages),
+ *     signal,
+ *   });
+ *   if (!res.ok) throw new Error(`Chat failed (${res.status})`);
  *   const reader = res.body!.getReader();
  *   const dec = new TextDecoder();
  *   for (;;) {
  *     const { done, value } = await reader.read();
  *     if (done) break;
- *     yield dec.decode(value);          // yield raw text chunks
+ *     yield dec.decode(value, { stream: true });          // yield raw text chunks
  *   }
  * });
  *

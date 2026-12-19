@@ -25,7 +25,7 @@ import type {
 } from 'ai-chat-element';
 
 const labels: Partial<ChatLabels> = { assistantName: 'Acme Assistant' };
-const transport: ChatTransport = openAIAdapter({ model: 'gpt-4o-mini', apiKey: '…' });
+const transport: ChatTransport = openAIAdapter({ model: 'gpt-6-luna', apiKey: '…' });
 ```
 
 The adapter option types, `OpenAIAdapterOptions` and `AnthropicAdapterOptions`,

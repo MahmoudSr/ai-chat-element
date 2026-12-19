@@ -54,15 +54,17 @@ chat.transport = functionAdapter(async function* (messages, signal) {
   // Your server holds the API key and streams text back — see "Custom backend".
   const res = await fetch('/api/chat', {
     method: 'POST',
-    signal,
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify(messages),
+    signal,
   });
+  if (!res.ok) throw new Error(`Chat failed (${res.status})`);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    yield decoder.decode(value);             // yield each text chunk
+    yield decoder.decode(value, { stream: true });             // yield each text chunk
   }
 });
 ```
@@ -138,13 +140,19 @@ export function Chat() {
     // 1. Properties (transport) are set in JS, not as attributes.
     //    Talk to your own /api/chat route so the API key stays on the server.
     el.transport = functionAdapter(async function* (messages, signal) {
-      const res = await fetch('/api/chat', { method: 'POST', signal, body: JSON.stringify(messages) });
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(messages),
+        signal,
+      });
+      if (!res.ok) throw new Error(`Chat failed (${res.status})`);
       const reader = res.body!.getReader();
       const decoder = new TextDecoder();
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        yield decoder.decode(value);
+        yield decoder.decode(value, { stream: true });
       }
     });
 
@@ -164,13 +172,18 @@ For `<ai-chat>` to typecheck in JSX, augment `React.JSX` once (see
 
 > **Next.js / SSR — read this.** Importing `'ai-chat-element'` calls
 > `customElements.define`, which only exists in the browser — importing it on the
-> server throws. Keep it client-only: put `'use client'` at the top of the file
-> **and**, in the pages router (or any component that might be server-rendered),
-> load it dynamically with SSR disabled:
+> server throws. `'use client'` alone isn't enough, because Next.js also renders
+> client components on the server. Load your `Chat` with SSR off:
 >
 > ```tsx
+> 'use client'; // ssr: false is only allowed in a client component
 > import dynamic from 'next/dynamic';
-> const Chat = dynamic(() => import('./Chat'), { ssr: false });
+>
+> const Chat = dynamic(() => import('./Chat').then((m) => m.Chat), { ssr: false });
+>
+> export default function Page() {
+>   return <Chat />;
+> }
 > ```
 
 ### Vue
@@ -196,7 +209,7 @@ import { onMounted, ref } from 'vue';
 
 const chat = ref(null);
 onMounted(() => {
-  chat.value.transport = openAIAdapter({ apiKey: '…', model: 'gpt-4o-mini' });
+  chat.value.transport = openAIAdapter({ apiKey: '…', model: 'gpt-6-luna' });
 });
 const onMessage = (e) => console.log(e.detail.message);
 </script>
@@ -210,9 +223,16 @@ itself (or the `NgModule` that declares it), not `main.ts`:
 ```ts
 import 'ai-chat-element';
 import { openAIAdapter } from 'ai-chat-element';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  ViewChild,
+} from '@angular/core';
 
 @Component({
+  selector: 'app-chat',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA], // <- required so Angular allows <ai-chat>
   // Bind the dash form of an event: Angular reads `(ai-chat:message)` as a
@@ -223,7 +243,7 @@ export class ChatComponent implements AfterViewInit {
   @ViewChild('chat') chat!: ElementRef;
   ngAfterViewInit() {
     this.chat.nativeElement.transport =
-      openAIAdapter({ apiKey: '…', model: 'gpt-4o-mini' });
+      openAIAdapter({ apiKey: '…', model: 'gpt-6-luna' });
   }
   onMessage(e: Event) { console.log((e as CustomEvent).detail.message); }
 }
@@ -246,10 +266,11 @@ A **transport** is anything that turns messages into a stream of tokens. Pick a 
 import { openAIAdapter } from 'ai-chat-element';
 
 chat.transport = openAIAdapter({
-  model: 'gpt-4o-mini',
+  model: 'gpt-6-luna',
   apiKey: '…',                                           // dev/local only — see note above
-  baseURL: 'http://localhost:11434/v1/chat/completions', // e.g. local Ollama
-  params: { temperature: 0.7 },                          // passed to the API
+  params: { reasoning_effort: 'low' },                   // added to the request body
+  // Another server? Use its full URL and one of its models, e.g. Ollama:
+  // baseURL: 'http://localhost:11434/v1/chat/completions',
   thinkTags: true,      // default; a reply that starts with <think>…</think> shows as reasoning
 });
 ```
@@ -288,15 +309,17 @@ import { functionAdapter } from 'ai-chat-element';
 chat.transport = functionAdapter(async function* (messages, signal) {
   const res = await fetch('/api/chat', {
     method: 'POST',
-    signal,
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify(messages),
+    signal,
   });
+  if (!res.ok) throw new Error(`Chat failed (${res.status})`);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    yield decoder.decode(value); // yield each text chunk
+    yield decoder.decode(value, { stream: true }); // yield each text chunk
   }
 });
 ```
@@ -306,16 +329,46 @@ from a server-side environment variable (never bundled into the browser), calls
 OpenAI/Anthropic/etc., and streams the text back — for example:
 
 ```js
-// server-side only (e.g. Next.js route, Express handler) — the key stays here
-const upstream = await fetch('https://api.openai.com/v1/chat/completions', {
-  method: 'POST',
-  headers: {
-    'content-type': 'application/json',
-    authorization: `Bearer ${process.env.OPENAI_API_KEY}`, // from the server env, not the client
-  },
-  body: JSON.stringify({ model: 'gpt-4o-mini', stream: true, messages }),
-});
-// …forward the streamed text down to the browser.
+// app/api/chat/route.js: runs on your server only. The key never leaves it.
+export async function POST(req) {
+  const messages = await req.json();
+
+  const upstream = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: 'gpt-6-luna',
+      stream: true,
+      // Only these two fields: the API rejects ones it doesn't know.
+      messages: messages.map(({ role, content }) => ({ role, content })),
+    }),
+    signal: req.signal, // Stop in the chat stops the model too
+  });
+  if (!upstream.ok) return new Response('The AI service failed', { status: 502 });
+
+  // OpenAI streams lines of "data: {json}". Pass on only the text.
+  let rest = '';
+  const text = upstream.body
+    .pipeThrough(new TextDecoderStream())
+    .pipeThrough(new TransformStream({
+      transform(chunk, out) {
+        const lines = (rest + chunk).split('\n');
+        rest = lines.pop();
+        for (const line of lines) {
+          const data = line.startsWith('data: ') ? line.slice(6).trim() : '';
+          if (!data || data === '[DONE]') continue;
+          const delta = JSON.parse(data).choices[0]?.delta?.content;
+          if (delta) out.enqueue(delta);
+        }
+      },
+    }))
+    .pipeThrough(new TextEncoderStream());
+
+  return new Response(text, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+}
 ```
 
 ---
@@ -641,7 +694,7 @@ vertically centered — so you only lay out what's inside it:
 <ai-chat show-header>
   <div slot="header" style="display:flex;justify-content:space-between">
     <strong>Acme Assistant</strong>
-    <select><option>gpt-4o-mini</option></select>
+    <select><option>gpt-6-luna</option></select>
   </div>
 </ai-chat>
 ```
@@ -1418,7 +1471,7 @@ import type {
 } from 'ai-chat-element';
 
 const labels: Partial<ChatLabels> = { assistantName: 'Acme Assistant' };
-const transport: ChatTransport = openAIAdapter({ model: 'gpt-4o-mini', apiKey: '…' });
+const transport: ChatTransport = openAIAdapter({ model: 'gpt-6-luna', apiKey: '…' });
 ```
 
 Adapter option types (`OpenAIAdapterOptions`, `AnthropicAdapterOptions`) are

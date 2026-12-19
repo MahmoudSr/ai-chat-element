@@ -55,6 +55,9 @@ jobs:
 
       - run: npm run build:pages
 
+      # Every internal link must reach a real page and a real section.
+      - run: npm run verify:links
+
       # The home page must be one clean screen at every common window size
       # (no scroll, no covered strip name, no cut-off text).
       - run: npm run verify:home

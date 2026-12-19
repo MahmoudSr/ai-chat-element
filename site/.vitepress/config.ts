@@ -74,9 +74,9 @@ const docsSidebar = [
       { text: 'Properties and methods', link: '/reference/properties-methods' },
       { text: 'Events', link: '/reference/events' },
       { text: 'CSS variables', link: '/reference/css-variables' },
-      { text: 'Parts', link: '/customize/parts#all-71-parts' },
-      { text: 'Slots', link: '/customize/slots#all-19-slots' },
-      { text: 'Labels', link: '/customize/labels#all-45-labels' },
+      { text: 'Parts', link: '/customize/parts#all-parts' },
+      { text: 'Slots', link: '/customize/slots#all-slots' },
+      { text: 'Labels', link: '/customize/labels#all-labels' },
       { text: 'Types', link: '/reference/types' },
     ],
   },
@@ -99,7 +99,14 @@ function sectionOf(link: string) {
 
 /** Search and social tags for one page: canonical, Open Graph, Twitter, JSON-LD. */
 function seoHead(relativePath: string, title: string, description: string, isNotFound?: boolean): HeadConfig[] {
-  if (isNotFound) return [['meta', { name: 'robots', content: 'noindex' }]];
+  if (isNotFound) {
+    return [
+      ['meta', { name: 'robots', content: 'noindex' }],
+      // Pages serves /guide/install but 404s /guide/install/. Try once without
+      // the slash; a page that really is missing then shows the 404.
+      ['script', {}, "if(/[^/]\\/+$/.test(location.pathname))location.replace(location.pathname.replace(/\\/+$/,'')+location.search+location.hash)"],
+    ];
+  }
 
   const url = SITE + pagePath(relativePath);
   const image = SITE + 'og.png';

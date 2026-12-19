@@ -7,7 +7,8 @@
 //   - no strip's name is covered by its neighbour (the fan is fitted to the
 //     window in FanDeck.vue's fitSlots(); a short window means short strips);
 //   - no one-line text in the card (the install command, the codes row) is
-//     cut off with an ellipsis.
+//     cut off with an ellipsis;
+//   - the selected strip's dot never sits on its name (checked on every strip).
 // Each of these was a real bug at a common size (1366x657, 1536x720, 961x700)
 // that no unit test could see: it only shows in the laid-out page.
 //
@@ -86,7 +87,23 @@ for (const size of SIZES) {
     return { scroll, covered, cut };
   });
 
+  // Select each strip in turn. Offsets ignore the rotation, so they compare the
+  // dot and the name in the strip's own, upright layout.
+  const dotted = await page.evaluate(async () => {
+    const bad = [];
+    for (const strip of document.querySelectorAll('.fd-strip')) {
+      strip.click();
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const dot = strip.querySelector('.fd-dot');
+      const name = strip.querySelector('.fd-tab b');
+      if (!dot) bad.push(`${name.textContent} (no dot)`);
+      else if (dot.offsetTop < name.offsetTop + name.offsetHeight && dot.offsetLeft < name.offsetLeft + name.offsetWidth) bad.push(name.textContent);
+    }
+    return bad;
+  });
+
   const problems = [];
+  if (dotted.length) problems.push(`dot on the name: ${dotted.join(', ')}`);
   if (r.scroll > 0) problems.push(`scrolls ${r.scroll}px`);
   if (r.covered.length) problems.push(`names covered: ${r.covered.join(', ')}`);
   if (r.cut.length) problems.push(`text cut off: ${r.cut.join(' | ')}`);
