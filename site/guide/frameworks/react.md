@@ -31,15 +31,17 @@ export function Chat() {
     el.transport = functionAdapter(async function* (messages, signal) {
       const res = await fetch('/api/chat', {
         method: 'POST',
-        signal,
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify(messages),
+        signal,
       });
+      if (!res.ok) throw new Error(`Chat failed (${res.status})`);
       const reader = res.body!.getReader();
       const decoder = new TextDecoder();
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        yield decoder.decode(value);
+        yield decoder.decode(value, { stream: true });
       }
     });
 
@@ -54,13 +56,19 @@ export function Chat() {
 
 ## Next.js
 
-`'use client'` isn't always enough: in the pages router, or anywhere a
-component can still render on the server, import it with server rendering off:
+`'use client'` alone isn't enough: Next.js also renders client components on the
+server, where importing the package throws. Load your `Chat` with server
+rendering off:
 
 ```tsx
+'use client'; // ssr: false is only allowed in a client component
 import dynamic from 'next/dynamic';
 
-const Chat = dynamic(() => import('./Chat'), { ssr: false });
+const Chat = dynamic(() => import('./Chat').then((m) => m.Chat), { ssr: false });
+
+export default function Page() {
+  return <Chat />;
+}
 ```
 
 ## TypeScript

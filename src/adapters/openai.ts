@@ -13,7 +13,7 @@ import { ThinkTagSplitter } from './think-tags.js';
 export interface OpenAIAdapterOptions {
   /** API key. WARNING: exposing a key in the browser is insecure — prefer a proxy. */
   apiKey?: string;
-  /** Model id, e.g. "gpt-4o-mini". */
+  /** Model id, e.g. "gpt-6-luna". */
   model: string;
   /**
    * Full chat-completions endpoint. Defaults to OpenAI's public API.

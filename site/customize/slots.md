@@ -26,7 +26,7 @@ exceptions are the avatars: they're copied into every message, inside the
 component, where page CSS can't reach. Give avatars inline styles, or use the
 `assistant-avatar-src` and `user-avatar-src` attributes.
 
-## All {{ data.slots.length }} slots
+## All {{ data.slots.length }} slots {#all-slots}
 
 <table class="fd-ref">
   <thead><tr><th>Slot</th><th>What goes there</th></tr></thead>

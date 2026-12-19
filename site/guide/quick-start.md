@@ -32,15 +32,17 @@ chat.transport = functionAdapter(async function* (messages, signal) {
   // Your server holds the API key and streams text back.
   const res = await fetch('/api/chat', {
     method: 'POST',
-    signal,
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify(messages),
+    signal,
   });
+  if (!res.ok) throw new Error(`Chat failed (${res.status})`);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    yield decoder.decode(value); // 2. yield each text chunk
+    yield decoder.decode(value, { stream: true }); // 2. yield each text chunk
   }
 });
 ```

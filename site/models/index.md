@@ -8,7 +8,7 @@ The element doesn't talk to any AI by itself. You give it a **transport**: an
 object that takes the conversation and streams back the reply.
 
 ```js
-chat.transport = openAIAdapter({ model: 'gpt-4o-mini', apiKey });
+chat.transport = openAIAdapter({ model: 'gpt-6-luna', apiKey });
 ```
 
 | Transport | Use it for |

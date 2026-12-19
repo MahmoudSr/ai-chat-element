@@ -11,7 +11,7 @@ server that offers the same endpoint works, local or hosted.
 import { openAIAdapter } from 'ai-chat-element';
 
 chat.transport = openAIAdapter({
-  model: 'gpt-4o-mini',
+  model: 'gpt-6-luna',
   apiKey: '…', // local development only
 });
 ```
@@ -20,11 +20,11 @@ chat.transport = openAIAdapter({
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `model` | string | required | The model id, e.g. `gpt-4o-mini`. |
+| `model` | string | required | The model id, e.g. `gpt-6-luna`. |
 | `apiKey` | string | none | Sent as `Authorization: Bearer …`. Leave it out for keyless servers. |
 | `baseURL` | string | OpenAI | The **full** chat-completions URL, not just the host. Defaults to `https://api.openai.com/v1/chat/completions`. |
 | `headers` | object | none | Extra request headers, e.g. for a proxy. |
-| `params` | object | none | Added to the request body: `temperature`, `max_tokens`, `tools`… |
+| `params` | object | none | Added to the request body: `reasoning_effort`, `tools`… With `tools`, OpenAI's `gpt-6-luna` needs `reasoning_effort: 'none'`. |
 | `thinkTags` | boolean | `true` | A reply that **starts** with `<think>…</think>` shows that part as reasoning. |
 
 ## Servers
@@ -48,7 +48,7 @@ chat.transport = openAIAdapter({
 
 ```js [OpenRouter]
 chat.transport = openAIAdapter({
-  model: 'openai/gpt-4o-mini',
+  model: 'openai/gpt-6-luna',
   apiKey: '…',
   baseURL: 'https://openrouter.ai/api/v1/chat/completions',
 });
@@ -56,7 +56,7 @@ chat.transport = openAIAdapter({
 
 ```js [Groq]
 chat.transport = openAIAdapter({
-  model: 'llama-3.3-70b-versatile',
+  model: 'openai/gpt-oss-120b',
   apiKey: '…',
   baseURL: 'https://api.groq.com/openai/v1/chat/completions',
 });

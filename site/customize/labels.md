@@ -38,7 +38,7 @@ left. Set `dir="rtl"` on the element, or on any parent:
 <ai-chat dir="rtl"></ai-chat>
 ```
 
-## All {{ data.labels.length }} labels
+## All {{ data.labels.length }} labels {#all-labels}
 
 Grouped by where the words appear.
 
