@@ -7,15 +7,18 @@ import DefaultTheme from 'vitepress/theme-without-fonts';
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import type { Theme } from 'vitepress';
+import { h } from 'vue';
 import './styles/tokens.css';
 import FanDeck from './components/FanDeck.vue';
 import LiveDemo from './components/LiveDemo.vue';
 import ThemeLab from './components/ThemeLab.vue';
 import VarTable from './components/VarTable.vue';
 import RefGroup from './components/RefGroup.vue';
+import CopyForAi from './components/CopyForAi.vue';
 
 export default {
   extends: DefaultTheme,
+  Layout: () => h(DefaultTheme.Layout, null, { 'doc-before': () => h(CopyForAi) }),
   enhanceApp({ app }) {
     app.component('FanDeck', FanDeck);
     app.component('LiveDemo', LiveDemo);

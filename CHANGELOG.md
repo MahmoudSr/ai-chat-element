@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/) and the format is based on
 
 ## [Unreleased]
 
+### Documentation
+
+- **`AI_USAGE.md` corrected and completed.** Its plain HTML example only worked
+  with a bundler, and two examples put an API key in the browser. It now also
+  covers server rendering (Next.js, Nuxt, SvelteKit), giving the chat a height, a
+  complete server route, Vue, Angular and Svelte, and every slot in one list.
+- New page, [Use with AI](https://ai-chat-element.dev/guide/use-with-ai). Every
+  docs page is also available as Markdown: add `.md` to its address.
+
 ## [0.7.3] - 2026-12-19
 
 Working examples and current dependencies. Nothing in the API changed.

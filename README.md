@@ -1549,7 +1549,10 @@ Runs on a built-in **mock transport** by default; switch **Transport** to
 Paste [`AI_USAGE.md`](AI_USAGE.md) into your AI coding assistant (Claude, Copilot,
 Cursor, …) when asking it to wire up `ai-chat-element`. It's a condensed,
 assistant-friendly spec of the whole API so your assistant integrates it
-correctly without guessing.
+correctly without guessing. It ships in the package, so your assistant can read
+`node_modules/ai-chat-element/AI_USAGE.md` itself:
+[Use with AI](https://ai-chat-element.dev/guide/use-with-ai) has the rule to add
+to your project and prompts to copy.
 
 ---
 

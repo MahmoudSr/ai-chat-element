@@ -1,13 +1,14 @@
 # ai-chat-element — AI assistant integration guide
 
-> **For developers using an AI coding assistant (Claude, Copilot, Cursor, etc.):**
-> paste this file into your assistant's context when asking it to integrate
-> `ai-chat-element`. It contains everything the assistant needs to wire the
-> component up correctly, without guessing.
+> **For AI coding assistants (Claude, Copilot, Cursor, etc.):** this file covers
+> the whole public API of `ai-chat-element`. Use only names that appear here. It
+> ships in the package, so `node_modules/ai-chat-element/AI_USAGE.md` always
+> matches the installed version.
 
-**Live playground** (every option, with a code export you can paste):
-https://ai-chat-element.dev/playground/ — useful for
-picking values to put in the CSS variables and attributes described below.
+- Docs: https://ai-chat-element.dev (add `.md` to a page's address for Markdown;
+  every page is listed in https://ai-chat-element.dev/llms.txt)
+- Playground: https://ai-chat-element.dev/playground/ (every option live, with a
+  code export to paste)
 
 ---
 
@@ -60,21 +61,28 @@ chat.transport = functionAdapter(async function* (messages, signal) {
 
 ## CRITICAL rules for AI assistants
 
-1. **`.transport`, `.messages`, and `.labels` are PROPERTIES, not attributes.**
-   Set them with JS (`el.transport = …`), never as HTML attributes. They hold
-   objects/functions that don't serialize to strings.
-2. **Everything else is an attribute:** `theme`, `placeholder`, `empty-heading`,
-   `empty-body`, `show-names`, `show-timestamps`, `assistant-bubble`,
-   `show-header`, `show-clear`, `show-retry`, `show-copy`, `show-edit`,
-   `show-aside`, `aside-side`, `system-prompt`, `disabled`.
+1. **`.transport`, `.messages`, `.labels`, `.messageActions` and `.renderTool`
+   are PROPERTIES, not attributes.** Set them with JS (`el.transport = …`), never
+   as HTML attributes. They hold objects/functions that don't serialize to strings.
+2. **Every other option is an attribute** (full list under API surface), and also
+   a camelCase property: `show-header` is `.showHeader`.
 3. **Boolean attributes turn off with `="false"`**, e.g. `show-timestamps="false"`.
-4. **Never put a raw API key in browser-shipped code** for production. Point an
-   adapter's `baseURL` at your own server (which holds the key), or use
-   `functionAdapter` to call your `/api/chat` endpoint.
-5. **In React**, set `.transport` in a `useEffect` via a `ref` — you cannot pass
-   an object through JSX props to a custom element reliably. Also add a JSX type
-   shim (see below).
-6. **Model IDs:** OpenAI e.g. `gpt-6-luna`; Anthropic e.g. `claude-sonnet-5-5`,
+4. **Never put a raw API key in browser-shipped code** for production, including
+   build-time variables like `VITE_*` or `NEXT_PUBLIC_*`. Point an adapter's
+   `baseURL` at your own server (which holds the key), or use `functionAdapter`
+   to call your `/api/chat` endpoint.
+5. **Load it in the browser only.** Importing the package calls
+   `customElements.define`, which throws during server rendering. Next.js:
+   `dynamic(() => import('./Chat').then((m) => m.Chat), { ssr: false })` from a
+   `'use client'` file (`'use client'` alone is not enough). Nuxt:
+   `<ClientOnly>` plus a client-only plugin. SvelteKit: `await import(...)`
+   inside `onMount`. On a server that only needs the adapters, import from
+   `ai-chat-element/adapters`.
+6. **Give the element a height** (`style="display:block; height:600px"`, or a
+   sized parent it fills). It scrolls its own messages inside that box.
+7. **In React**, set `.transport` in a `useEffect` via a `ref`, and listen to
+   events with `addEventListener`. Add the JSX types below for TypeScript.
+8. **Model IDs:** OpenAI e.g. `gpt-6-luna`; Anthropic e.g. `claude-sonnet-5-5`,
    `claude-opus-5-5`, `claude-haiku-5-5` (no date suffixes). For a local Ollama
    server, set `baseURL: 'http://localhost:11434/v1/chat/completions'` and any
    model you've pulled (e.g. `llama3.2`), with no `apiKey`.
@@ -97,9 +105,10 @@ browserAccess? })`. `model` is the only required one. Notes:
 - `thinkTags` (OpenAI-compatible only, default `true`) shows a reply that STARTS
   with `<think>…</think>` as reasoning (models that emit thinking inline). A
   `<think>` later in a reply stays text. Set `false` to keep it all as text.
-
 - `params` is merged into the request body — sampling options go here. Current
   Claude models reject `temperature`/`top_p`/`top_k`, so leave those out for Anthropic.
+  Claude thinking: `params: { thinking: { type: 'adaptive', display: 'summarized' } }`
+  with a higher `maxTokens` (e.g. 16000). Without `display` the panel stays empty.
 - `headers` adds request headers, e.g. for a proxy that injects auth server-side.
 - `maxTokens` (Anthropic only) defaults to 1024; the API requires it.
 - `browserAccess` (Anthropic only, default `true`) opts in to the CORS header
@@ -132,6 +141,51 @@ chat.transport = functionAdapter(async function* (messages, signal) {
     yield dec.decode(value, { stream: true });   // yield each text chunk
   }
 });
+```
+
+The matching server route (Next.js `app/api/chat/route.js`; works in any server
+with the standard `Request`/`Response`):
+
+```js
+export async function POST(req) {
+  const messages = await req.json();
+
+  const upstream = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: 'gpt-6-luna',
+      stream: true,
+      // Only these two fields: the API rejects ones it doesn't know.
+      messages: messages.map(({ role, content }) => ({ role, content })),
+    }),
+    signal: req.signal, // Stop in the chat stops the model too
+  });
+  if (!upstream.ok) return new Response('The AI service failed', { status: 502 });
+
+  // OpenAI streams lines of "data: {json}". Pass on only the text.
+  let rest = '';
+  const text = upstream.body
+    .pipeThrough(new TextDecoderStream())
+    .pipeThrough(new TransformStream({
+      transform(chunk, out) {
+        const lines = (rest + chunk).split('\n');
+        rest = lines.pop();
+        for (const line of lines) {
+          const data = line.startsWith('data: ') ? line.slice(6).trim() : '';
+          if (!data || data === '[DONE]') continue;
+          const delta = JSON.parse(data).choices[0]?.delta?.content;
+          if (delta) out.enqueue(delta);
+        }
+      },
+    }))
+    .pipeThrough(new TextEncoderStream());
+
+  return new Response(text, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+}
 ```
 
 A transport is any object with:
@@ -223,7 +277,9 @@ background unless `abort-on-switch` is set), `prependMessages(older)` →
 `Promise<void>` (adds older messages ABOVE, keeping the reader's place — the
 answer to `ai-chat:load-earlier`; call with `[]` on failure/no results to
 re-enable the control), `isGenerating(conversationId)` →
-`boolean` (is a reply still streaming for that conversation?).
+`boolean` (is a reply still streaming in the background for that conversation?),
+`openFilePicker()` → `void` (opens the file picker from your own button; needs
+`allow-attachments`).
 
 **Events** (all bubble + composed; read `e.detail`; `ai-chat:message-action`
 `{actionId, message, index}` fires when one of your `messageActions` buttons is
@@ -480,47 +536,149 @@ Sidebar (with show-aside): `--ai-chat-aside-width` (260px), `--ai-chat-aside-bg`
 (auto; `stable` reserves the strip), `--ai-chat-aside-drawer-bg` (= bg; the drawer
 on a narrow chat), `--ai-chat-aside-scrim` (rgb(0 0 0 / 0.3); behind the drawer).
 
-- **Icon slots:** `send-icon`, `stop-icon`, `jump-icon`, `clear-icon`,
-  `retry-icon`, `copy-icon`, `copied-icon` (the tick after a copy), `edit-icon`,
-  `error-icon`, `empty-icon`,
-  `aside-toggle-icon`.
-- **Composer action slots:** `composer-actions-start`, `composer-actions-end`.
+## All slots (complete)
 
-## React type shim (React < 19)
+Children of `<ai-chat>` with a `slot` attribute: `<div slot="header">…</div>`.
 
-```ts
-declare namespace JSX {
-  interface IntrinsicElements { 'ai-chat': any; }
-}
-```
+- **Content:** `header` (replaces the top bar; needs `show-header`), `aside`
+  (your conversation list; needs `show-aside`), `empty` (replaces the whole empty
+  state), `assistant-avatar`, `user-avatar`.
+- **Composer buttons:** `composer-actions-start` (left), `composer-actions-end`
+  (right, before Send).
+- **Icons:** `send-icon`, `stop-icon`, `jump-icon`, `clear-icon`, `retry-icon`,
+  `copy-icon`, `copied-icon` (the tick after a copy), `edit-icon`, `error-icon`,
+  `empty-icon`, `attach-icon`, `aside-toggle-icon`.
 
 ## Minimal working examples
+
+The adapters below talk to a local Ollama, which needs no key. For a hosted
+model, use the `functionAdapter` code under Transports instead.
 
 ### Plain HTML
 
 ```html
-<ai-chat theme="auto" placeholder="Ask me anything…"></ai-chat>
+<ai-chat theme="auto" style="display:block; height:600px"></ai-chat>
 <script type="module">
-  import 'ai-chat-element';
-  import { openAIAdapter } from 'ai-chat-element';
-  document.querySelector('ai-chat').transport =
-    openAIAdapter({ apiKey: 'sk-…', model: 'gpt-6-luna' });
+  // No build step: load from a CDN. With a bundler, import 'ai-chat-element'.
+  import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.3';
+  document.querySelector('ai-chat').transport = openAIAdapter({
+    model: 'llama3.2',
+    baseURL: 'http://localhost:11434/v1/chat/completions',
+  });
 </script>
 ```
 
 ### React
 
 ```tsx
-import 'ai-chat-element';
+'use client'; // Next.js: also load this component with ssr: false (rule 5)
 import { openAIAdapter } from 'ai-chat-element';
+import type { AiChat } from 'ai-chat-element';
 import { useEffect, useRef } from 'react';
 
 export function Chat() {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<AiChat>(null);
   useEffect(() => {
-    (ref.current as any).transport =
-      openAIAdapter({ apiKey: import.meta.env.VITE_KEY, model: 'gpt-6-luna' });
+    const el = ref.current;
+    if (!el) return;
+    el.transport = openAIAdapter({
+      model: 'llama3.2',
+      baseURL: 'http://localhost:11434/v1/chat/completions',
+    });
+    const onMessage = (e: Event) => console.log((e as CustomEvent).detail.message);
+    el.addEventListener('ai-chat:message', onMessage);
+    return () => el.removeEventListener('ai-chat:message', onMessage);
   }, []);
-  return <ai-chat ref={ref} theme="dark" />;
+  return <ai-chat ref={ref} style={{ display: 'block', height: 600 }} />;
 }
+```
+
+JSX types (put this once in a `.ts` file that has an import, and add the
+attributes you use):
+
+```ts
+import type { AiChat } from 'ai-chat-element';
+import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      'ai-chat': DetailedHTMLProps<HTMLAttributes<AiChat>, AiChat> & {
+        theme?: 'auto' | 'light' | 'dark';
+        placeholder?: string;
+        'show-header'?: boolean;
+      };
+    }
+  }
+}
+```
+
+### Vue
+
+In `vite.config.ts`, pass
+`vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'ai-chat' } } })`.
+
+```vue
+<template>
+  <ai-chat ref="chat" style="display:block; height:600px" @ai-chat-message="onMessage" />
+</template>
+
+<script setup>
+import { openAIAdapter } from 'ai-chat-element';
+import { onMounted, ref } from 'vue';
+
+const chat = ref(null);
+onMounted(() => {
+  chat.value.transport = openAIAdapter({
+    model: 'llama3.2',
+    baseURL: 'http://localhost:11434/v1/chat/completions',
+  });
+});
+const onMessage = (e) => console.log(e.detail.message);
+</script>
+```
+
+### Angular
+
+```ts
+import { openAIAdapter } from 'ai-chat-element';
+import { AfterViewInit, Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, ViewChild } from '@angular/core';
+
+@Component({
+  selector: 'app-chat',
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `<ai-chat #chat style="display:block; height:600px" (ai-chat-message)="onMessage($event)"></ai-chat>`,
+})
+export class ChatComponent implements AfterViewInit {
+  @ViewChild('chat') chat!: ElementRef;
+  ngAfterViewInit() {
+    this.chat.nativeElement.transport = openAIAdapter({
+      model: 'llama3.2',
+      baseURL: 'http://localhost:11434/v1/chat/completions',
+    });
+  }
+  onMessage(e: Event) {
+    console.log((e as CustomEvent).detail.message);
+  }
+}
+```
+
+### Svelte
+
+```svelte
+<script>
+  import { onMount } from 'svelte';
+  let chat;
+  onMount(async () => {
+    // Imported here so it never runs during SvelteKit's server render.
+    const { openAIAdapter } = await import('ai-chat-element');
+    chat.transport = openAIAdapter({
+      model: 'llama3.2',
+      baseURL: 'http://localhost:11434/v1/chat/completions',
+    });
+  });
+</script>
+
+<ai-chat bind:this={chat} style="display:block; height:600px"></ai-chat>
 ```
