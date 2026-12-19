@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/) and the format is based on
 
 ## [Unreleased]
 
+### Documentation
+
+- **Copy-paste examples fixed.** The custom-backend samples broke letters split
+  between two network chunks (Arabic, accents, emoji) and showed a failed
+  request's error page as the answer. The server sample is now a complete,
+  working route. If you copied one, use
+  `decoder.decode(value, { stream: true })` and check `res.ok`.
+- Examples use `gpt-6-luna`: OpenAI shuts down `gpt-4o-mini` on 14 January 2027.
+- Next.js: the sample now loads a named export with server rendering off.
+
 ## [0.7.2] - 2026-12-19
 
 ### Fixed

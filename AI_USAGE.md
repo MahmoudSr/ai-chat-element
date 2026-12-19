@@ -41,13 +41,19 @@ const chat = document.querySelector('ai-chat');
 // Production-safe: talk to your own server, which holds the API key (see below).
 // A raw-apiKey adapter is dev/local-only — see CRITICAL rule 4.
 chat.transport = functionAdapter(async function* (messages, signal) {
-  const res = await fetch('/api/chat', { method: 'POST', signal, body: JSON.stringify(messages) });
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(messages),
+    signal,
+  });
+  if (!res.ok) throw new Error(`Chat failed (${res.status})`);
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    yield dec.decode(value);
+    yield dec.decode(value, { stream: true });
   }
 });
 ```
@@ -68,7 +74,7 @@ chat.transport = functionAdapter(async function* (messages, signal) {
 5. **In React**, set `.transport` in a `useEffect` via a `ref` — you cannot pass
    an object through JSX props to a custom element reliably. Also add a JSX type
    shim (see below).
-6. **Model IDs:** OpenAI e.g. `gpt-4o-mini`; Anthropic e.g. `claude-sonnet-5-5`,
+6. **Model IDs:** OpenAI e.g. `gpt-6-luna`; Anthropic e.g. `claude-sonnet-5-5`,
    `claude-opus-5-5`, `claude-haiku-5-5` (no date suffixes). For a local Ollama
    server, set `baseURL: 'http://localhost:11434/v1/chat/completions'` and any
    model you've pulled (e.g. `llama3.2`), with no `apiKey`.
@@ -111,14 +117,19 @@ chat.transport = openAIAdapter({
 // Custom backend (recommended for production — key stays on the server)
 import { functionAdapter } from 'ai-chat-element';
 chat.transport = functionAdapter(async function* (messages, signal) {
-  const res = await fetch('/api/chat', { method: 'POST', signal,
-    body: JSON.stringify(messages) });
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(messages),
+    signal,
+  });
+  if (!res.ok) throw new Error(`Chat failed (${res.status})`);
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    yield dec.decode(value);   // yield each text chunk
+    yield dec.decode(value, { stream: true });   // yield each text chunk
   }
 });
 ```
@@ -493,7 +504,7 @@ declare namespace JSX {
   import 'ai-chat-element';
   import { openAIAdapter } from 'ai-chat-element';
   document.querySelector('ai-chat').transport =
-    openAIAdapter({ apiKey: 'sk-…', model: 'gpt-4o-mini' });
+    openAIAdapter({ apiKey: 'sk-…', model: 'gpt-6-luna' });
 </script>
 ```
 
@@ -508,7 +519,7 @@ export function Chat() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     (ref.current as any).transport =
-      openAIAdapter({ apiKey: import.meta.env.VITE_KEY, model: 'gpt-4o-mini' });
+      openAIAdapter({ apiKey: import.meta.env.VITE_KEY, model: 'gpt-6-luna' });
   }, []);
   return <ai-chat ref={ref} theme="dark" />;
 }

@@ -16,15 +16,17 @@ import { functionAdapter } from 'ai-chat-element';
 chat.transport = functionAdapter(async function* (messages, signal) {
   const res = await fetch('/api/chat', {
     method: 'POST',
-    signal,
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify(messages),
+    signal,
   });
+  if (!res.ok) throw new Error(`Chat failed (${res.status})`);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    yield decoder.decode(value); // each chunk of text you yield is appended
+    yield decoder.decode(value, { stream: true }); // each chunk of text you yield is appended
   }
 });
 ```
@@ -36,19 +38,50 @@ signal to `fetch` so Stop really cancels the request.
 ## On the server
 
 Your route calls the provider with the key from its own environment and
-forwards the text:
+forwards the text. This is a complete Next.js route; the same code works in any
+server that uses the standard `Request` and `Response`.
 
 ```js
-// Server only (a Next.js route, an Express handler…). The key never leaves it.
-const upstream = await fetch('https://api.openai.com/v1/chat/completions', {
-  method: 'POST',
-  headers: {
-    'content-type': 'application/json',
-    authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-  },
-  body: JSON.stringify({ model: 'gpt-4o-mini', stream: true, messages }),
-});
-// …then read the stream and write the text deltas to your response.
+// app/api/chat/route.js: runs on your server only. The key never leaves it.
+export async function POST(req) {
+  const messages = await req.json();
+
+  const upstream = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: 'gpt-6-luna',
+      stream: true,
+      // Only these two fields: the API rejects ones it doesn't know.
+      messages: messages.map(({ role, content }) => ({ role, content })),
+    }),
+    signal: req.signal, // Stop in the chat stops the model too
+  });
+  if (!upstream.ok) return new Response('The AI service failed', { status: 502 });
+
+  // OpenAI streams lines of "data: {json}". Pass on only the text.
+  let rest = '';
+  const text = upstream.body
+    .pipeThrough(new TextDecoderStream())
+    .pipeThrough(new TransformStream({
+      transform(chunk, out) {
+        const lines = (rest + chunk).split('\n');
+        rest = lines.pop();
+        for (const line of lines) {
+          const data = line.startsWith('data: ') ? line.slice(6).trim() : '';
+          if (!data || data === '[DONE]') continue;
+          const delta = JSON.parse(data).choices[0]?.delta?.content;
+          if (delta) out.enqueue(delta);
+        }
+      },
+    }))
+    .pipeThrough(new TextEncoderStream());
+
+  return new Response(text, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+}
 ```
 
 ## Reasoning and tool calls

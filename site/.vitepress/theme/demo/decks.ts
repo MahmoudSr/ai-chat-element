@@ -35,9 +35,21 @@ export const strips: Strip[] = [
     chips: ['#5A4300', '#8F6D00', '#F2C230', '#F6D466', '#FAE6A3', '#FDF4D6'],
     theme: { '--ai-chat-accent': '#F2C230', '--ai-chat-accent-fg': '#16181D', '--ai-chat-radius': '16px' },
     ask: 'And Svelte?',
-    answer: `Svelte renders custom elements natively. Bind the element and set \`chat.transport\` in \`onMount\`:
+    answer: `Svelte renders custom elements natively. Bind the element and set its transport in \`onMount\`:
 
 ${fence}svelte
+<script>
+  import { onMount } from 'svelte';
+  let chat;
+  onMount(async () => {
+    const { openAIAdapter } = await import('ai-chat-element');
+    chat.transport = openAIAdapter({
+      model: 'llama3.2',
+      baseURL: 'http://localhost:11434/v1/chat/completions',
+    });
+  });
+</script>
+
 <ai-chat bind:this={chat}></ai-chat>
 ${fence}`,
   },
@@ -82,8 +94,12 @@ ${fence}`,
     answer: `Set the transport in an effect (it's an object, not an attribute), then render the tag:
 
 ${fence}tsx
+const ref = useRef<AiChat>(null);
 useEffect(() => {
-  ref.current!.transport = functionAdapter(myStream);
+  ref.current!.transport = openAIAdapter({
+    model: 'llama3.2',
+    baseURL: 'http://localhost:11434/v1/chat/completions',
+  });
 }, []);
 return <ai-chat ref={ref} />;
 ${fence}`,
@@ -96,12 +112,16 @@ ${fence}`,
     chips: ['#0E2A6B', '#1B44B8', '#2F5BFF', '#6E8BFF', '#A9BBFF', '#D7E0FF'],
     theme: { '--ai-chat-accent': '#2F5BFF', '--ai-chat-accent-fg': '#FFFFFF', '--ai-chat-radius': '8px' },
     ask: 'Can I use it without a build step?',
-    answer: `Yes. Load it from a CDN, then set \`chat.transport\` to talk to a model:
+    answer: `Yes, from a CDN. This one talks to Ollama on your computer:
 
 ${fence}html
 <ai-chat></ai-chat>
 <script type="module">
-  import 'https://esm.sh/ai-chat-element@0.7.2';
+  import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.2';
+  document.querySelector('ai-chat').transport = openAIAdapter({
+    model: 'llama3.2',
+    baseURL: 'http://localhost:11434/v1/chat/completions',
+  });
 </script>
 ${fence}`,
   },
@@ -116,7 +136,7 @@ ${fence}`,
     answer: `Use the OpenAI-compatible adapter (Groq, OpenRouter, LM Studio and vLLM too). In production, keep the key on your server:
 
 ${fence}js
-chat.transport = openAIAdapter({ model: 'gpt-4o-mini', apiKey });
+chat.transport = openAIAdapter({ model: 'gpt-6-luna', apiKey });
 ${fence}`,
   },
   {
@@ -132,6 +152,7 @@ ${fence}`,
 ${fence}js
 chat.transport = anthropicAdapter({
   model: 'claude-sonnet-5-5',
+  apiKey,
   maxTokens: 8000,
   params: { thinking: { type: 'adaptive', display: 'summarized' } },
 });
@@ -166,7 +187,8 @@ ${fence}`,
 
 ${fence}js
 chat.transport = openAIAdapter({
-  model: 'openai/gpt-4o-mini',
+  model: 'openai/gpt-6-luna',
+  apiKey,
   baseURL: 'https://openrouter.ai/api/v1/chat/completions',
 });
 ${fence}`,
@@ -179,11 +201,24 @@ ${fence}`,
     chips: ['#23300A', '#4D7A12', '#6A9A1F', '#94BE52', '#C3DD99', '#E7F2D6'],
     theme: { '--ai-chat-accent': '#4D7A12', '--ai-chat-accent-fg': '#FFFFFF', '--ai-chat-radius': '8px' },
     ask: 'We have our own backend.',
-    answer: `Wrap it in \`functionAdapter\` and yield text as it arrives; your key stays on your server. The full example is in the Quick start.
+    answer: `Wrap it in \`functionAdapter\` and yield text as it arrives. Your key stays on your server:
 
 ${fence}js
 chat.transport = functionAdapter(async function* (messages, signal) {
-  // fetch your /api/chat with the signal, yield each text chunk
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(messages),
+    signal,
+  });
+  if (!res.ok) throw new Error(\`Chat failed (\${res.status})\`);
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    yield decoder.decode(value, { stream: true });
+  }
 });
 ${fence}`,
   },

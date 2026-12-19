@@ -25,7 +25,7 @@ export const sampleReply = `Sure — here's a code block and a table.
 
 \`\`\`js
 const chat = document.querySelector('ai-chat');
-chat.transport = openAIAdapter({ model: 'gpt-4o-mini', apiKey });
+chat.transport = openAIAdapter({ model: 'gpt-6-luna', apiKey });
 \`\`\`
 
 | Feature | Supported |
@@ -54,7 +54,7 @@ export const SCENARIOS = {
       `You said: **${q || '(no text)'}**\n\nHere's a code block to test highlighting and the copy button:\n\n` +
         '```js\n' +
         "const chat = document.querySelector('ai-chat');\n" +
-        "chat.transport = openAIAdapter({ model: 'gpt-4o-mini', apiKey });\n" +
+        "chat.transport = openAIAdapter({ model: 'gpt-6-luna', apiKey });\n" +
         '```\n\n' +
         '| Feature | Works |\n| --- | --- |\n| streaming | yes |\n| markdown | yes |\n\n' +
         '- names & timestamps sit above each message\n- try the Retry button via "Fail next request"',

@@ -32,7 +32,7 @@ Messages carry a part for their sender too: `message-user`,
 Prefer a variable when there is one. Variables keep working when the component's
 inner layout changes; a part rule depends on that element's current styles.
 
-## All {{ data.parts.length }} parts
+## All {{ data.parts.length }} parts {#all-parts}
 
 Grouped by the area of the chat they're in.
 
