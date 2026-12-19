@@ -1,7 +1,12 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import { cleanupAll, controllable, mount, until } from './helpers.ts';
 
-/** End-to-end: real component, real DOM, real layout — worst frame cost. */
+/**
+ * End-to-end: real component, real DOM, real layout — worst frame cost.
+ *
+ * `npm test` runs this file by itself, after the others: next to 43 busy test
+ * files it measured the machine, not the component, and failed at random in CI.
+ */
 describe('component streaming perf (end to end)', () => {
   afterEach(cleanupAll);
 
@@ -39,8 +44,10 @@ describe('component streaming perf (end to end)', () => {
     // tokens, when the message is at full size. Wide windows would smear the
     // baseline: by a third of the way in, the old code is ALREADY slow, which
     // once let the old behaviour slip under this assertion (ratio 2.4).
+    // Nearest-rank p95. (Math.floor(n * 0.95) is the MAXIMUM of 20 samples, so
+    // one garbage-collection pause failed the test.)
     const p95Of = (xs: number[]) =>
-      [...xs].sort((a, b) => a - b)[Math.floor(xs.length * 0.95)];
+      [...xs].sort((a, b) => a - b)[Math.ceil(xs.length * 0.95) - 1];
     const early = p95Of(samples.slice(10, 30));
     const late = p95Of(samples.slice(-20));
     console.log(
