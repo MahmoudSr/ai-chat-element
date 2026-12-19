@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
   <figure class="ld" :style="{ '--ld-h': `${height ?? 440}px` }">
     <div ref="host" class="ld-chat" :data-theme="isDark ? 'dark' : 'light'"></div>
     <figcaption class="ld-bar">
-      <span class="ld-note">Scripted demo · no model connected</span>
+      <span class="ld-note">Scripted demo, no model connected</span>
       <span v-if="s.events" class="ld-event" aria-live="polite">
         <template v-if="lastEvent">{{ lastEvent }}</template>
         <template v-else>Events: {{ s.events.join(', ') }}</template>
