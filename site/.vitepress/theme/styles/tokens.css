@@ -1,0 +1,481 @@
+/*
+ * Fan Deck: the site's visual world.
+ * Bright white chip cards on a cool pale ground (never cream), full-strength
+ * flat swatches, one steel rivet. Archivo carries display and UI; JetBrains
+ * Mono is only for code and chip codes. State is shown by form (a strip lifts,
+ * a notch cuts, a code is struck), never by hue, because hue is the content.
+ */
+:root {
+  --fd-ground: #f4f5f7;
+  --fd-card: #ffffff;
+  --fd-ink: #16181d;
+  --fd-ink-2: #3a3e48;
+  --fd-ink-3: #5d6270;
+  --fd-rule: #e4e5e8;
+  --fd-rule-strong: #cfd2d8;
+
+  /* Section chips: each docs section owns one. */
+  --fd-chip-start: #2f5bff;
+  --fd-chip-model: #00788f;
+  --fd-chip-features: #5b3fe0;
+  --fd-chip-customize: #c2410c;
+  --fd-chip-reference: #2c3039;
+
+  --fd-font: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --fd-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --fd-radius: 10px;
+  --fd-lift: 0 2px 3px rgb(22 24 29 / 0.12), 0 8px 24px rgb(22 24 29 / 0.1);
+  --fd-lift-high: 0 4px 8px rgb(22 24 29 / 0.16), 0 30px 60px -10px rgb(22 24 29 / 0.28);
+  --fd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* VitePress, re-skinned into the world. */
+  --vp-font-family-base: var(--fd-font);
+  --vp-font-family-mono: var(--fd-mono);
+  --vp-c-bg: var(--fd-card);
+  --vp-c-bg-alt: var(--fd-ground);
+  --vp-c-bg-soft: var(--fd-ground);
+  --vp-c-text-1: var(--fd-ink);
+  --vp-c-text-2: var(--fd-ink-2);
+  --vp-c-text-3: var(--fd-ink-3);
+  --vp-c-divider: var(--fd-rule);
+  --vp-c-border: var(--fd-rule-strong);
+  --vp-c-gutter: var(--fd-rule);
+  --vp-c-brand-1: #1f45e0;
+  --vp-c-brand-2: #2f5bff;
+  --vp-c-brand-3: #2f5bff;
+  --vp-c-brand-soft: rgb(47 91 255 / 0.1);
+  --vp-nav-height: 64px;
+  --vp-code-font-size: 0.875em;
+  --vp-code-block-bg: #16181d;
+  --vp-code-lang-color: #9aa1ad;
+}
+
+.dark {
+  /* Graphite would vanish on the dark nav and sidebar. */
+  --fd-chip-reference: #8b909c;
+  --fd-ground: #0f1013;
+  --fd-card: #17191e;
+  --fd-ink: #eceef2;
+  --fd-ink-2: #b9bdc7;
+  --fd-ink-3: #8b909c;
+  --fd-rule: #262931;
+  --fd-rule-strong: #353945;
+  --fd-lift: 0 2px 3px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  --fd-lift-high: 0 4px 8px rgb(0 0 0 / 0.45), 0 30px 60px -10px rgb(0 0 0 / 0.6);
+  --vp-c-brand-1: #8fa8ff;
+  --vp-c-brand-2: #6e8bff;
+  --vp-c-brand-3: #2f5bff;
+  --vp-c-brand-soft: rgb(110 139 255 / 0.16);
+  --vp-code-block-bg: #0c0d10;
+}
+
+::selection {
+  background: rgb(47 91 255 / 0.22);
+}
+
+html {
+  scrollbar-color: var(--fd-rule-strong) transparent;
+  /* Reserve the scrollbar's width on every page. The one-screen home page has
+     no scrollbar and the docs pages do, so without this the whole header slid
+     sideways when moving between them. */
+  scrollbar-gutter: stable;
+}
+
+/* Same header on every page: VitePress widens the logo column to the sidebar
+   only on pages that have one, which made Search jump between home and docs. */
+@media (min-width: 960px) {
+  .VPNavBar .container > .title {
+    min-width: calc(var(--vp-sidebar-width) - 2rem);
+    max-width: calc(var(--vp-sidebar-width) - 2rem);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: 2px;
+}
+/* The search box already marks focus with its own border; a second ring
+   around the input inside it drew a double outline. */
+.VPLocalSearchBox .search-input:focus-visible {
+  outline: none;
+}
+
+/* The wordmark: the rivet is the mark and never moves. */
+.VPNavBarTitle .title {
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+  font-size: 19px;
+  gap: 10px;
+}
+.VPNavBarTitle .logo {
+  height: 16px;
+  width: 16px;
+}
+.VPNavBar .content-body {
+  font-weight: 500;
+}
+
+/* Home is a single screen: nothing below the deck, no footer. */
+.fd-home .VPPage {
+  padding: 0;
+}
+
+/* ---- Docs pages: the deck's language, applied quietly ---- */
+
+/* Each sidebar group is a strip with its own chip colour. The swatch sits
+   before the group title; the current page is marked by form (a filled
+   square notch), never by a second hue. */
+.VPSidebar .group {
+  --fd-group-chip: var(--fd-chip-start);
+}
+/* Groups in sidebar order: Get started, Frameworks (same section), Connect a
+   model, Features, Customize, Reference. */
+.VPSidebar .group:nth-of-type(3) { --fd-group-chip: var(--fd-chip-model); }
+.VPSidebar .group:nth-of-type(4) { --fd-group-chip: var(--fd-chip-features); }
+.VPSidebar .group:nth-of-type(5) { --fd-group-chip: var(--fd-chip-customize); }
+.VPSidebar .group:nth-of-type(6) { --fd-group-chip: var(--fd-chip-reference); }
+
+.VPSidebarItem.level-0 > .item > .text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 750;
+  font-stretch: 92%;
+  letter-spacing: 0.01em;
+}
+.VPSidebarItem.level-0 > .item > .text::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--fd-group-chip);
+}
+
+.VPSidebarItem.level-1.is-active > .item .text {
+  color: var(--fd-ink);
+  font-weight: 650;
+}
+.VPSidebarItem.level-1 > .item {
+  position: relative;
+}
+.VPSidebarItem.level-1.is-active > .item::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 1px;
+  background: var(--fd-group-chip);
+}
+
+/* Reading: headings in the world's grotesque, body at a calm measure. */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  font-stretch: 92%;
+  letter-spacing: -0.015em;
+}
+.vp-doc h1 {
+  font-weight: 850;
+  font-size: 40px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.vp-doc h2 {
+  font-weight: 750;
+  border-top: 0;
+  margin-top: 48px;
+}
+/* The docs column: VitePress caps it at 43rem, which left wide empty
+   margins around the code blocks and tables. 50rem; still only a maximum,
+   so it shrinks on smaller screens. .VPContent outranks VitePress's own rule,
+   which carries a scoped [data-v-…] attribute. */
+.VPContent .VPDoc.has-aside .content-container {
+  max-width: 50rem;
+}
+
+/* About 75 characters a line in Archivo. */
+.vp-doc p,
+.vp-doc li {
+  max-width: 64ch;
+}
+.vp-doc :not(pre) > code {
+  font-size: 0.86em;
+  border-radius: 4px;
+  /* An identifier never breaks in the middle (user- / avatar-src). */
+  white-space: nowrap;
+}
+
+/* Tables: the description column gets the room, and code never breaks in
+   the middle of an identifier (claude-opus- / 5-5). */
+.vp-doc table {
+  display: table;
+  width: 100%;
+}
+.vp-doc td:last-child {
+  min-width: 18em;
+}
+.vp-doc td code {
+  white-space: nowrap;
+}
+
+/* The history list in the sidebar demo. It's the page's own markup slotted
+   into <ai-chat>, so page CSS styles it. */
+.demo-history {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+}
+.dh-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fd-ink-2);
+  font: 500 13px/1.3 var(--fd-font);
+  text-align: left;
+  cursor: pointer;
+}
+.dh-row:hover {
+  background: color-mix(in srgb, var(--fd-ink) 6%, transparent);
+}
+.dh-row.is-active {
+  background: color-mix(in srgb, var(--fd-ink) 10%, transparent);
+  color: var(--fd-ink);
+  font-weight: 650;
+}
+.dh-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fd-chip-start);
+  animation: dh-pulse 1.2s ease-in-out infinite;
+}
+.dh-dot[hidden] {
+  display: none;
+}
+@keyframes dh-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-dot {
+    animation: none;
+  }
+}
+
+/* A wrapped list of identifiers, like a strip of chips. */
+.vp-doc .fd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: none;
+}
+
+/* Long code in a table cell (a default value, a type) wraps, but only
+   between words: break-word, not anywhere. "anywhere" also lets the table
+   size the column as if one letter were enough, so the column collapsed and
+   var(--ai-chat-border-width) broke into four lines. As an inline-block it
+   stays one pill instead of one pill per line. */
+.vp-doc td code.fd-wrap,
+.vp-doc td:first-child code.fd-wrap {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.vp-doc td:first-child code {
+  white-space: nowrap;
+}
+/* One unbreakable piece of a long code value (see words() in fmt.ts). */
+.vp-doc .fd-word {
+  white-space: nowrap;
+}
+
+/* The filter above a long reference table. */
+.fd-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 8px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.fd-filter input {
+  flex: 1;
+  max-width: 320px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--fd-rule-strong);
+  border-radius: 8px;
+  background: var(--fd-card);
+  color: var(--fd-ink);
+  font: 500 14px var(--fd-font);
+}
+.fd-filter output {
+  font: 500 12px var(--fd-mono);
+  color: var(--fd-ink-3);
+}
+
+/* Reference tables: a second line under a name (its property, its default),
+   and an event's detail shape on its own line under the description. */
+.vp-doc .fd-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--fd-ink-3);
+}
+.vp-doc .fd-sub code {
+  font-size: 11px;
+}
+.vp-doc td code.fd-detail {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* Line breaks: headings split into even lines, prose avoids a lonely last
+   word. */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  text-wrap: balance;
+}
+.vp-doc p,
+.vp-doc li,
+.vp-doc td {
+  text-wrap: pretty;
+}
+
+/* On a phone, a table never widens the page: ordinary tables scroll inside
+   their own box, and the reference tables stack each row into a card. */
+@media (max-width: 768px) {
+  .vp-doc table {
+    display: block;
+    overflow: visible;
+    border: 0;
+  }
+  .vp-doc table thead {
+    display: none;
+  }
+  .vp-doc table tbody,
+  .vp-doc table tr,
+  .vp-doc table td {
+    display: block;
+  }
+  .vp-doc table tr {
+    padding: 14px 0;
+    border-top: 1px solid var(--vp-c-divider);
+    background: transparent !important;
+  }
+  .vp-doc table td {
+    padding: 2px 0;
+    border: 0;
+    min-width: 0;
+  }
+  /* A Markdown table's cells carry their column name (data-label, added at
+     build time), so a stacked card still says what each value is. */
+  .vp-doc table td[data-label]:not(:first-child)::before {
+    content: attr(data-label) ': ';
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--fd-ink-3);
+  }
+  .vp-doc table td:first-child {
+    font-weight: 650;
+  }
+  /* The name and its property share a line. */
+  .vp-doc table.fd-ref td:first-child .fd-sub {
+    display: inline;
+    margin: 0 0 0 8px;
+  }
+  /* Code in a card is its own box, never wider than the card: one that fits
+     moves to the next line whole (so conversation-id never splits at its
+     hyphen), and only one longer than the card, like an endpoint URL, wraps
+     inside its box. */
+  .vp-doc table td code {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Only the long values wrap (types, defaults, payloads); a name like
+     conversation-id stays whole. */
+  .vp-doc table.fd-ref td code.fd-wrap,
+  .vp-doc table.fd-ref td code.fd-detail {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Tip and warning boxes set smaller text; keep their lines just as short. */
+.vp-doc .custom-block p {
+  max-width: 58ch;
+}
+
+/* ---- State is form, never hue ----
+   The current page keeps ink text; the sidebar marks it with its group's
+   square notch, the nav with an ink underline. (VitePress paints both in the
+   brand colour through scoped selectors, hence the specificity here.) */
+.VPSidebar .VPSidebarItem.level-1.is-active > .item .link > .text,
+.VPSidebar .VPSidebarItem.level-1.is-active > .item > .text {
+  color: var(--fd-ink);
+  font-weight: 650;
+}
+.VPNavBar .VPNavBarMenuLink.active,
+.VPNavBar .VPNavBarMenuLink.active:hover {
+  color: var(--fd-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+/* Each section link in the nav carries its section's chip. */
+.VPNavBarMenu .VPNavBarMenuLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.VPNavBarMenu .list > li:nth-child(-n + 5) > .VPNavBarMenuLink::before {
+  content: '';
+  /* Exactly the capitals' height, sitting on the same line: measured, the
+     caps' middle is half a pixel above the line box's middle. */
+  width: 7px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--fd-nav-chip);
+  translate: 0 -0.5px;
+}
+.VPNavBarMenu .list > li:nth-child(1) { --fd-nav-chip: var(--fd-chip-start); }
+.VPNavBarMenu .list > li:nth-child(2) { --fd-nav-chip: var(--fd-chip-model); }
+.VPNavBarMenu .list > li:nth-child(3) { --fd-nav-chip: var(--fd-chip-features); }
+.VPNavBarMenu .list > li:nth-child(4) { --fd-nav-chip: var(--fd-chip-customize); }
+.VPNavBarMenu .list > li:nth-child(5) { --fd-nav-chip: var(--fd-chip-reference); }
+
+/* Hover is not a state change: nav links stay ink (VitePress turns them
+   brand blue on hover). */
+.VPNavBar .VPNavBarMenuLink:hover {
+  color: var(--fd-ink);
+}
+
+/* A grouped reference table with nothing matching the filter. */
+.vp-doc .fd-none {
+  color: var(--fd-ink-3);
+  font-size: 14px;
+}

@@ -6,6 +6,25 @@ adheres to [Semantic Versioning](https://semver.org/) and the format is based on
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-19
+
+### Fixed
+
+- **Code was hard to read when the OS was in light mode.** Code blocks are dark
+  in every theme, but the syntax colours switched to GitHub's light palette
+  under a light OS: dark-blue strings and dark-red keywords on a near-black
+  block (about 1.3:1). It also ignored `theme="dark"`. The colours now always
+  match the dark code block. Present since 0.1.0.
+
+### Changed
+
+- **Less empty space under a finished reply.** The gap between messages
+  (`--ai-chat-gap`) was also added after the LAST message, on top of the list's
+  bottom padding, leaving about 85px between a reply and the input box. The gap
+  now applies only between messages, and `--ai-chat-messages-padding` defaults
+  to `20px 16px 12px` (was `20px 16px`). Set it back to `20px 16px` for the old
+  bottom padding.
+
 ## [0.7.1] - 2026-12-07
 
 A security patch. Upgrading is recommended for everyone; nothing in the API
@@ -694,7 +713,8 @@ Initial public release.
 - Accessibility: ARIA live region, keyboard support, reduced-motion.
 - Licensed under MPL-2.0.
 
-[Unreleased]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.5.0...v0.6.0

@@ -1,13 +1,13 @@
 {
   "name": "ai-chat-element",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "A reusable, framework-agnostic AI chat UI as a Web Component. Works in React, Angular, Vue, and vanilla JS. Pluggable transport with built-in adapters for OpenAI-compatible and Anthropic APIs.",
   "author": "Mahmoud Srouji <srouji.mahmoud@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MahmoudSr/ai-chat-element.git"
   },
-  "homepage": "https://github.com/MahmoudSr/ai-chat-element#readme",
+  "homepage": "https://ai-chat-element.dev/",
   "bugs": {
     "url": "https://github.com/MahmoudSr/ai-chat-element/issues"
   },
@@ -38,10 +38,16 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run verify:bundling",
-    "test": "vitest run --config vitest.config.ts",
+    "test": "vitest run --config vitest.config.ts --exclude test/perf-verify.test.ts && npm run test:perf",
+    "test:perf": "vitest run --config vitest.config.ts test/perf-verify.test.ts",
     "test:watch": "vitest --config vitest.config.ts",
     "build:site": "vite build --config vite.config.site.ts",
-    "verify:bundling": "node scripts/verify-bundling.mjs"
+    "verify:bundling": "node scripts/verify-bundling.mjs",
+    "docs:dev": "vitepress dev site",
+    "docs:build": "vitepress build site",
+    "docs:preview": "vitepress preview site",
+    "verify:home": "node scripts/verify-home-fit.mjs",
+    "build:pages": "vitepress build site && vite build --config vite.config.site.ts && node scripts/assemble-pages.mjs"
   },
   "keywords": [
     "ai",
@@ -66,11 +72,14 @@
     "marked": "^18.3.0"
   },
   "devDependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@vitest/browser": "^5.1.1",
     "@vitest/browser-playwright": "^5.1.1",
     "playwright": "^1.65.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
+    "vitepress": "2.0.0-alpha.21",
     "vitest": "^5.1.1"
   }
 }

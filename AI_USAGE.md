@@ -6,7 +6,7 @@
 > component up correctly, without guessing.
 
 **Live playground** (every option, with a code export you can paste):
-https://mahmoudsr.github.io/ai-chat-element/examples/playground.html — useful for
+https://ai-chat-element.dev/playground/ — useful for
 picking values to put in the CSS variables and attributes described below.
 
 ---
@@ -68,8 +68,8 @@ chat.transport = functionAdapter(async function* (messages, signal) {
 5. **In React**, set `.transport` in a `useEffect` via a `ref` — you cannot pass
    an object through JSX props to a custom element reliably. Also add a JSX type
    shim (see below).
-6. **Model IDs:** OpenAI e.g. `gpt-4o-mini`; Anthropic e.g. `claude-sonnet-5`,
-   `claude-opus-4-8`, `claude-haiku-4-5` (no date suffixes). For a local Ollama
+6. **Model IDs:** OpenAI e.g. `gpt-4o-mini`; Anthropic e.g. `claude-sonnet-5-5`,
+   `claude-opus-5-5`, `claude-haiku-5-5` (no date suffixes). For a local Ollama
    server, set `baseURL: 'http://localhost:11434/v1/chat/completions'` and any
    model you've pulled (e.g. `llama3.2`), with no `apiKey`.
 
@@ -92,7 +92,8 @@ browserAccess? })`. `model` is the only required one. Notes:
   with `<think>…</think>` as reasoning (models that emit thinking inline). A
   `<think>` later in a reply stays text. Set `false` to keep it all as text.
 
-- `params` is merged into the request body — sampling options go here.
+- `params` is merged into the request body — sampling options go here. Current
+  Claude models reject `temperature`/`top_p`/`top_k`, so leave those out for Anthropic.
 - `headers` adds request headers, e.g. for a proxy that injects auth server-side.
 - `maxTokens` (Anthropic only) defaults to 1024; the API requires it.
 - `browserAccess` (Anthropic only, default `true`) opts in to the CORS header

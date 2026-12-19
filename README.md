@@ -7,7 +7,7 @@
 
 A reusable, framework-agnostic **AI chat UI** as a Web Component. Drop `<ai-chat>` into **React, Angular, Vue, Svelte, or plain HTML** — it's a standard custom element, so it works everywhere.
 
-### ▶︎ [Try it in the playground](https://mahmoudsr.github.io/ai-chat-element/examples/playground.html)
+### ▶︎ [Try it in the playground](https://ai-chat-element.dev/playground/)
 
 Every attribute, all 66 CSS variables, every label and slot — live. Pick a preset,
 tweak it, and copy the generated code straight into your app.
@@ -100,8 +100,8 @@ server-backed pattern above. See [Transports](#transports).
 <script type="module">
   // Pin the version so a future release can't change your page unannounced.
   // Drop the @0.3.0 to always get the latest (fine for a quick try, not prod).
-  import 'https://esm.sh/ai-chat-element@0.7.0';
-  import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.0';
+  import 'https://esm.sh/ai-chat-element@0.7.2';
+  import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.2';
 
   const chat = document.querySelector('ai-chat');
   // Local, keyless example: talk to Ollama running on your machine.
@@ -264,10 +264,11 @@ own — see [Reasoning & tool calls](#reasoning--tool-calls).
 import { anthropicAdapter } from 'ai-chat-element';
 
 chat.transport = anthropicAdapter({
-  model: 'claude-sonnet-5',
+  model: 'claude-sonnet-5-5',
   apiKey: '…',                // dev/local only — see note above
   maxTokens: 1024,            // Anthropic requires it; defaults to 1024
-  params: { temperature: 0.7 },
+  params: {},                 // added to the request body (thinking, tools…);
+                              // current Claude models reject temperature/top_p
   headers: {},                // extra request headers, e.g. for a proxy
   browserAccess: true,        // default; opts in to the CORS header needed to
                               // call Anthropic direct from a browser. Ignored
@@ -472,8 +473,11 @@ The next three days cool off slightly.
 
 **With the built-in adapters it's automatic.** Nothing to configure:
 
-- `anthropicAdapter` — thinking blocks (turn thinking on with `params`, e.g.
-  `params: { thinking: { type: 'enabled', budget_tokens: 2048 } }`), `tool_use`,
+- `anthropicAdapter` — thinking blocks (turn thinking on with `params`; on
+  current Claude models that is
+  `params: { thinking: { type: 'adaptive', display: 'summarized' } }` plus a
+  bigger `maxTokens` than the 1024 default. Without `display: 'summarized'` the
+  thinking text comes back empty and the panel only says "Thinking…"), `tool_use`,
   and Anthropic's server tools (web search, code execution) and MCP calls, which
   arrive with their results.
 - `openAIAdapter` — `reasoning_content` / `reasoning` fields (DeepSeek, vLLM,
@@ -1312,7 +1316,7 @@ column alignment (`|--:|` right-aligns a number column).
 | `--ai-chat-bubble-inset-x`   | `14px`           | Horizontal text inset; the name/time label aligns to it |
 | `--ai-chat-bubble-padding`   | `6px = inset-x`  | Inside message bubbles (horizontal derives from `bubble-inset-x`) |
 | `--ai-chat-input-padding`    | `8px 14px 2px`   | Inside the textarea     |
-| `--ai-chat-messages-padding` | `20px 16px`      | Around the message list |
+| `--ai-chat-messages-padding` | `20px 16px 12px` | Around the message list |
 | `--ai-chat-messages-scrollbar-gutter` | `stable` | Reserve the scrollbar's width in the message list (`auto` gives it back when nothing scrolls) |
 | `--ai-chat-composer-padding` | `12px 16px 16px` | Around the composer     |
 | `--ai-chat-header-padding`   | `10px 16px`      | Inside the header bar   |
