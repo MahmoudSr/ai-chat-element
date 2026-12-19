@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/) and the format is based on
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-19
+
+Working examples and current dependencies. Nothing in the API changed.
+
+### Changed
+
+- Bundled DOMPurify 3.5.0 → 3.5.1 and marked 18.3.0 → 18.4.1.
+- The documentation has its own site: https://ai-chat-element.dev
+
 ### Documentation
 
 - **Copy-paste examples fixed.** The custom-backend samples broke letters split
@@ -723,7 +732,8 @@ Initial public release.
 - Accessibility: ARIA live region, keyboard support, reduced-motion.
 - Licensed under MPL-2.0.
 
-[Unreleased]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/MahmoudSr/ai-chat-element/compare/v0.6.0...v0.7.0

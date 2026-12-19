@@ -117,7 +117,7 @@ ${fence}`,
 ${fence}html
 <ai-chat></ai-chat>
 <script type="module">
-  import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.2';
+  import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.3';
   document.querySelector('ai-chat').transport = openAIAdapter({
     model: 'llama3.2',
     baseURL: 'http://localhost:11434/v1/chat/completions',
