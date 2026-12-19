@@ -17,10 +17,10 @@ const px = (v) => `${v}px`;
 
 export const CONTROLS = [
   // ---------- Transport ----------
-  { g: 'Transport', kind: 'meta', key: 'transport', type: 'select', label: 'Transport', def: 'mock',
-    options: [['mock', 'Mock (no setup)'], ['ollama', 'Ollama (local model)']],
-    hint: 'Mock needs nothing. Ollama talks to a real model on your machine.' },
-  { g: 'Transport', kind: 'meta', key: 'ollamaModel', type: 'select', def: 'llama3.2', label: 'Ollama model',
+  { g: 'AI model', kind: 'meta', key: 'transport', type: 'select', label: 'Connect to', def: 'mock',
+    options: [['mock', 'Demo (fake AI)'], ['ollama', 'Ollama (real AI on your computer)']],
+    hint: 'The demo works right away. Ollama is a free app that runs a real AI.' },
+  { g: 'AI model', kind: 'meta', key: 'ollamaModel', type: 'select', def: 'llama3.2', label: 'Ollama model',
     showIf: (get) => get('transport') === 'ollama',
     // Options come from the models actually installed (fetched from /api/tags by
     // probeOllama). Falls back to the current value until the list loads.
@@ -32,250 +32,244 @@ export const CONTROLS = [
       if (cur && !names.includes(cur)) names.unshift(cur);
       return names.map((n) => [n, n]);
     },
-    hint: 'Pick from the models you have installed. Vision models (e.g. llava) can read images.' },
-  { g: 'Transport', kind: 'meta', key: 'scenario', type: 'select', label: 'Mock replies', def: 'normal',
+    hint: 'The models installed on your computer. To send images, pick one that can see, like llava.' },
+  { g: 'AI model', kind: 'meta', key: 'scenario', type: 'select', label: 'Demo reply', def: 'normal',
     options: [
       ['normal', 'Normal (markdown + code)'],
       ['long', 'Long answer (scroll test)'],
       ['slow', 'Slow first token (2.6s)'],
       ['empty', 'Empty reply'],
-      ['markdown', 'Markdown torture test'],
-      ['xss', 'XSS / sanitization test'],
+      ['markdown', 'Every kind of formatting'],
+      ['xss', 'Unsafe HTML (gets cleaned)'],
       ['reasoning', 'Reasoning (thinking, then answer)'],
       ['agent', 'Agent (tools between text)'],
       ['toolError', 'Tool call that fails'],
       ['toolChart', 'Tool with a custom chart (renderTool)'],
     ],
     showIf: (get) => get('transport') === 'mock',
-    hint: 'What the mock sends back — each one reproduces a case that has broken this component before.' },
+    hint: 'Pick what the fake AI answers.' },
 
   // ---------- Behaviour ----------
-  { g: 'Behaviour', kind: 'attr', key: 'theme', type: 'select', label: 'theme', def: 'light',
-    options: [['auto', 'auto (follow OS)'], ['light', 'light'], ['dark', 'dark']] },
-  { g: 'Behaviour', kind: 'attr', key: 'placeholder', type: 'text', def: 'Ask me anything…', label: 'placeholder' },
-  { g: 'Behaviour', kind: 'attr', key: 'reasoning', type: 'select', label: 'reasoning', def: 'collapsed',
-    hint: 'How reasoning ("thinking") shows. Try the Reasoning scenario.',
-    options: [['collapsed', 'collapsed (default)'], ['expanded', 'expanded'], ['hidden', 'hidden']] },
-  { g: 'Behaviour', kind: 'attr', key: 'tools', type: 'select', label: 'tools', def: 'collapsed',
-    hint: 'How tool calls show. Try the Agent scenario.',
-    options: [['collapsed', 'collapsed (default)'], ['expanded', 'expanded'], ['hidden', 'hidden']] },
-  { g: 'Behaviour', kind: 'attr', key: 'system-prompt', type: 'textarea', def: '', label: 'system-prompt',
-    hint: 'Prepended to every request; never shown in the UI.' },
-  { g: 'Behaviour', kind: 'attr', key: 'disabled', type: 'bool', def: false, label: 'disabled' },
+  { g: 'Basics', kind: 'attr', key: 'theme', type: 'select', label: 'Light or dark', def: 'light',
+    options: [['auto', 'same as the computer'], ['light', 'light'], ['dark', 'dark']] },
+  { g: 'Basics', kind: 'attr', key: 'placeholder', type: 'text', def: 'Ask me anything…', label: 'Hint in the empty input' },
+  { g: 'Basics', kind: 'attr', key: 'reasoning', type: 'select', label: 'AI thinking', def: 'collapsed',
+    hint: 'Pick the demo reply "Reasoning" to see it.',
+    options: [['collapsed', 'closed'], ['expanded', 'open'], ['hidden', 'hidden']] },
+  { g: 'Basics', kind: 'attr', key: 'tools', type: 'select', label: 'Tools the AI uses', def: 'collapsed',
+    hint: 'Pick the demo reply "Agent" to see it.',
+    options: [['collapsed', 'closed'], ['expanded', 'open'], ['hidden', 'hidden']] },
+  { g: 'Basics', kind: 'attr', key: 'system-prompt', type: 'textarea', def: '', label: 'Instructions for the AI',
+    hint: 'Sent with every message. The reader never sees it.' },
+  { g: 'Basics', kind: 'attr', key: 'disabled', type: 'bool', def: false, label: 'Turn the chat off' },
 
   // ---------- Chrome ----------
-  { g: 'Chrome', kind: 'attr', key: 'show-header', type: 'bool', def: false, label: 'show-header' },
-  { g: 'Chrome', kind: 'attr', key: 'show-clear', type: 'bool', def: false, label: 'show-clear' },
-  { g: 'Chrome', kind: 'attr', key: 'show-retry', type: 'bool', def: true, label: 'show-retry' },
-  { g: 'Chrome', kind: 'attr', key: 'show-copy', type: 'bool', def: true, label: 'show-copy',
-    hint: 'Per-message copy button (both roles). Hover a message to reveal the actions row.' },
-  { g: 'Chrome', kind: 'attr', key: 'show-edit', type: 'bool', def: false, label: 'show-edit',
-    hint: 'Edit button on USER messages. Confirming fires ai-chat:message-edit — see the event log.' },
-  { g: 'Chrome', kind: 'attr', key: 'show-names', type: 'bool', def: true, label: 'show-names' },
-  { g: 'Chrome', kind: 'attr', key: 'show-timestamps', type: 'bool', def: true, label: 'show-timestamps' },
-  { g: 'Chrome', kind: 'attr', key: 'assistant-bubble', type: 'bool', def: false, label: 'assistant-bubble',
-    hint: 'Off = borderless plain text (ChatGPT/Claude style).' },
-  { g: 'Chrome', kind: 'attr', key: 'show-aside', type: 'bool', def: false, label: 'show-aside',
-    hint: 'The sidebar column. Its content is YOUR list — the component stores one conversation.' },
-  { g: 'Chrome', kind: 'attr', key: 'aside-side', type: 'select', def: 'left', label: 'aside-side',
+  { g: 'Show or hide', kind: 'attr', key: 'show-header', type: 'bool', def: false, label: 'Top bar' },
+  { g: 'Show or hide', kind: 'attr', key: 'show-clear', type: 'bool', def: false, label: 'New chat button' },
+  { g: 'Show or hide', kind: 'attr', key: 'show-retry', type: 'bool', def: true, label: 'Retry button after an error' },
+  { g: 'Show or hide', kind: 'attr', key: 'show-copy', type: 'bool', def: true, label: 'Copy button on messages',
+    hint: 'Point at a message to see it.' },
+  { g: 'Show or hide', kind: 'attr', key: 'show-edit', type: 'bool', def: false, label: 'Edit button on your messages',
+    hint: 'Point at one of your own messages to see it.' },
+  { g: 'Show or hide', kind: 'attr', key: 'show-names', type: 'bool', def: true, label: 'Names' },
+  { g: 'Show or hide', kind: 'attr', key: 'show-timestamps', type: 'bool', def: true, label: 'Times' },
+  { g: 'Show or hide', kind: 'attr', key: 'assistant-bubble', type: 'bool', def: false, label: 'Bubble around AI replies',
+    hint: 'Off looks like ChatGPT and Claude: plain text.' },
+  { g: 'Show or hide', kind: 'attr', key: 'show-aside', type: 'bool', def: false, label: 'Sidebar with past chats',
+    hint: 'Your app keeps the list of chats.' },
+  { g: 'Show or hide', kind: 'attr', key: 'aside-side', type: 'select', def: 'left', label: 'Sidebar side',
     options: [['left', 'left'], ['right', 'right']], showIf: (get) => get('show-aside') },
-  { g: 'Chrome', kind: 'attr', key: 'empty-heading', type: 'text', def: '', label: 'empty-heading' },
-  { g: 'Chrome', kind: 'attr', key: 'empty-body', type: 'text', def: '', label: 'empty-body' },
+  { g: 'Show or hide', kind: 'attr', key: 'empty-heading', type: 'text', def: '', label: 'Title when the chat is empty' },
+  { g: 'Show or hide', kind: 'attr', key: 'empty-body', type: 'text', def: '', label: 'Text when the chat is empty' },
 
   // ---------- Attachments ----------
-  { g: 'Attachments', kind: 'attr', key: 'allow-attachments', type: 'bool', def: false, label: 'allow-attachments',
-    hint: 'Turn on, then try the 📎 button, DRAG a file onto the input, or PASTE an image (copy a screenshot, click the input, Ctrl/Cmd+V).' },
-  { g: 'Attachments', kind: 'attr', key: 'hide-attach-button', type: 'bool', def: false, label: 'hide-attach-button',
+  { g: 'Files and images', kind: 'attr', key: 'allow-attachments', type: 'bool', def: false, label: 'Allow files and images',
+    hint: 'Then press the paperclip, drop a file on the input, or paste a screenshot.' },
+  { g: 'Files and images', kind: 'attr', key: 'hide-attach-button', type: 'bool', def: false, label: 'Hide the attach button',
     showIf: (get) => get('allow-attachments'),
-    hint: 'Hides the 📎 button but KEEPS paste + drag. Try pasting an image with this on.' },
-  { g: 'Attachments', kind: 'attr', key: 'accept', type: 'text', def: 'image/*', label: 'accept',
+    hint: 'Dropping and pasting still work.' },
+  { g: 'Files and images', kind: 'attr', key: 'accept', type: 'text', def: 'image/*', label: 'Allowed file types',
     showIf: (get) => get('allow-attachments'),
-    hint: 'Allowed types: image/*, .pdf, image/png,application/pdf, or * for anything. Only images auto-send to the AI.' },
-  { g: 'Attachments', kind: 'attr', key: 'max-attachments', type: 'range', def: 5, min: 1, max: 10, label: 'max-attachments',
+    hint: 'For example image/*, .pdf or * for anything. Only images are sent to the AI.' },
+  { g: 'Files and images', kind: 'attr', key: 'max-attachments', type: 'range', def: 5, min: 1, max: 10, label: 'Most files per message',
     showIf: (get) => get('allow-attachments') },
-  { g: 'Attachments', kind: 'attr', key: 'max-attachment-size', type: 'text', def: '', label: 'max-attachment-size (bytes)',
+  { g: 'Files and images', kind: 'attr', key: 'max-attachment-size', type: 'text', def: '', label: 'Largest file, in bytes',
     showIf: (get) => get('allow-attachments'),
-    hint: 'Leave blank for no cap. e.g. 1048576 = 1 MB.' },
+    hint: 'Empty means no limit. 1048576 is 1 MB.' },
 
   // ---------- Slots ----------
-  { g: 'Slots', kind: 'slot', key: 'slot:assistant-avatar', type: 'bool', def: false, label: 'assistant-avatar' },
-  { g: 'Slots', kind: 'slot', key: 'slot:user-avatar', type: 'bool', def: false, label: 'user-avatar' },
-  { g: 'Slots', kind: 'slot', key: 'slot:header', type: 'bool', def: false, label: 'header (replaces bar)',
-    hint: 'Needs show-header.' },
-  { g: 'Slots', kind: 'slot', key: 'slot:composer-actions-start', type: 'bool', def: false, label: 'composer-actions-start' },
-  { g: 'Slots', kind: 'slot', key: 'slot:composer-actions-end', type: 'bool', def: false, label: 'composer-actions-end' },
-  { g: 'Slots', kind: 'slot', key: 'slot:copy-icon', type: 'bool', def: false, label: 'copy-icon',
-    showIf: (get) => get('show-copy'), hint: 'Replaces the copy icon (needs show-copy).' },
-  { g: 'Slots', kind: 'slot', key: 'slot:edit-icon', type: 'bool', def: false, label: 'edit-icon',
-    showIf: (get) => get('show-edit'), hint: 'Replaces the edit icon (needs show-edit).' },
-  { g: 'Slots', kind: 'slot', key: 'slot:send-icon', type: 'bool', def: false, label: 'send-icon' },
-  { g: 'Slots', kind: 'slot', key: 'slot:empty-icon', type: 'bool', def: false, label: 'empty-icon' },
-  { g: 'Slots', kind: 'slot', key: 'slot:attach-icon', type: 'bool', def: false, label: 'attach-icon',
-    hint: 'Needs allow-attachments.' },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:assistant-avatar', type: 'bool', def: false, label: 'AI picture' },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:user-avatar', type: 'bool', def: false, label: 'Your picture' },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:header', type: 'bool', def: false, label: 'Your own top bar',
+    hint: 'Turn on the top bar first.' },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:composer-actions-start', type: 'bool', def: false, label: 'Button on the left of the input' },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:composer-actions-end', type: 'bool', def: false, label: 'Button on the right of the input' },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:copy-icon', type: 'bool', def: false, label: 'Your own copy icon',
+    showIf: (get) => get('show-copy') },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:edit-icon', type: 'bool', def: false, label: 'Your own edit icon',
+    showIf: (get) => get('show-edit') },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:send-icon', type: 'bool', def: false, label: 'Your own send icon' },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:empty-icon', type: 'bool', def: false, label: 'Icon when the chat is empty' },
+  { g: 'Your own icons and content', kind: 'slot', key: 'slot:attach-icon', type: 'bool', def: false, label: 'Your own attach icon',
+    hint: 'Turn on files and images first.' },
 
   // ---------- Colors ----------
-  { g: 'Colors', kind: 'var', key: '--ai-chat-accent', type: 'color', def: '#4f46e5', label: 'accent',
-    hint: 'The one-line rebrand — cascades to buttons, user bubble, focus, links.' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-accent-fg', type: 'color', def: '#ffffff', label: 'accent-fg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-bg', type: 'color', def: '#ffffff', label: 'bg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-fg', type: 'color', def: '#1a1a1a', label: 'fg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-muted', type: 'color', def: '#6b7280', label: 'muted' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-border', type: 'color', def: '#e5e7eb', label: 'border' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-user-bg', type: 'color', def: '#4f46e5', label: 'user-bg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-user-fg', type: 'color', def: '#ffffff', label: 'user-fg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-assistant-bg', type: 'color', def: '#f3f4f6', label: 'assistant-bg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-assistant-fg', type: 'color', def: '#1a1a1a', label: 'assistant-fg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-code-bg', type: 'color', def: '#0d1117', label: 'code-bg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-code-fg', type: 'color', def: '#e6edf3', label: 'code-fg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-error', type: 'color', def: '#dc2626', label: 'error' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-aside-bg', type: 'color', def: '#ffffff', label: 'aside-bg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-action-color', type: 'text', def: 'var(--ai-chat-muted)', label: 'action-color',
-    hint: 'Resting color of the per-message copy/edit buttons.' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-action-hover-color', type: 'text', def: 'var(--ai-chat-fg)', label: 'action-hover-color' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-action-hover-bg', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-fg) 8%, transparent)', label: 'action-hover-bg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-preview-backdrop', type: 'text', def: 'color-mix(in srgb, #000 35%, transparent)', label: 'preview-backdrop',
-    hint: 'Scrim behind the full-size image preview. Try 0 for none, or rgb(0 0 0 / 0.7) for a classic lightbox.' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-image-border-color', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-fg) 14%, transparent)', label: 'image-border-color',
-    hint: 'Hairline edge on images, so a white screenshot still reads on a white chat.' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-accent', type: 'color', def: '#4f46e5', label: 'Main color',
+    hint: 'Changes the buttons, your bubble and the links together.' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-accent-fg', type: 'color', def: '#ffffff', label: 'Text on the main color' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-bg', type: 'color', def: '#ffffff', label: 'Background' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-fg', type: 'color', def: '#1a1a1a', label: 'Text' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-muted', type: 'color', def: '#6b7280', label: 'Quiet text' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-border', type: 'color', def: '#e5e7eb', label: 'Lines' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-user-bg', type: 'color', def: '#4f46e5', label: 'Your bubble' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-user-fg', type: 'color', def: '#ffffff', label: 'Text in your bubble' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-assistant-bg', type: 'color', def: '#f3f4f6', label: 'AI bubble' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-assistant-fg', type: 'color', def: '#1a1a1a', label: 'Text in the AI bubble' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-code-bg', type: 'color', def: '#0d1117', label: 'Code background' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-code-fg', type: 'color', def: '#e6edf3', label: 'Code text' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-error', type: 'color', def: '#dc2626', label: 'Errors' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-aside-bg', type: 'color', def: '#ffffff', label: 'Sidebar' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-action-color', type: 'text', def: 'var(--ai-chat-muted)', label: 'Copy and edit buttons' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-action-hover-color', type: 'text', def: 'var(--ai-chat-fg)', label: 'Copy and edit, mouse over' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-action-hover-bg', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-fg) 8%, transparent)', label: 'Behind copy and edit, mouse over' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-preview-backdrop', type: 'text', def: 'color-mix(in srgb, #000 35%, transparent)', label: 'Behind a full-size image',
+    hint: 'Click an image in the chat to see it.' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-image-border-color', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-fg) 14%, transparent)', label: 'Line around images',
+    hint: 'So a white screenshot still shows on a white chat.' },
 
   // ---------- Radius ----------
-  { g: 'Radius', kind: 'var', key: '--ai-chat-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'radius (master)',
-    hint: 'Every other radius follows this unless overridden below.' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-outer-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'outer-radius',
-    hint: 'The widget frame itself. 0 = square.' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-bubble-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'bubble-radius' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-input-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'input-radius' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-code-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'code-radius' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-radius-sm', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'radius-sm' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-button-radius', type: 'text', def: '8px', label: 'button-radius',
-    hint: 'Try 50% for circular icon buttons.' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-send-radius', type: 'text', def: '8px', label: 'send-radius' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-new-chat-radius', type: 'text', def: '8px', label: 'new-chat-radius',
-    hint: 'The sidebar button is full-width — 50% would make it a pill, so it has its own knob.' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-jump-radius', type: 'text', def: '50%', label: 'jump-radius' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-avatar-radius', type: 'text', def: '8px', label: 'avatar-radius' },
-  { g: 'Radius', kind: 'var', key: '--ai-chat-action-radius', type: 'text', def: '8px', label: 'action-radius',
-    hint: 'Per-message action buttons. Try 50% for circular.' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'All corners',
+    hint: 'The rest follow this one unless you change them.' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-outer-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'The whole chat' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-bubble-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'Message bubbles' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-input-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'Input box' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-code-radius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'Code blocks' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-radius-sm', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'Small parts' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-button-radius', type: 'text', def: '8px', label: 'Buttons',
+    hint: '50% makes round buttons.' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-send-radius', type: 'text', def: '8px', label: 'Send button' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-new-chat-radius', type: 'text', def: '8px', label: 'New chat button' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-jump-radius', type: 'text', def: '50%', label: 'Jump to latest button' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-avatar-radius', type: 'text', def: '8px', label: 'Pictures' },
+  { g: 'Rounded corners', kind: 'var', key: '--ai-chat-action-radius', type: 'text', def: '8px', label: 'Copy and edit buttons',
+    hint: '50% makes round buttons.' },
 
   // ---------- Borders ----------
-  { g: 'Borders', kind: 'var', key: '--ai-chat-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'border-width' },
-  { g: 'Borders', kind: 'var', key: '--ai-chat-input-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'input-border-width' },
-  { g: 'Borders', kind: 'var', key: '--ai-chat-composer-border-width', type: 'range', def: 0, min: 0, max: 4, fmt: px, label: 'composer-border-width' },
-  { g: 'Borders', kind: 'var', key: '--ai-chat-header-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'header-border-width' },
-  { g: 'Borders', kind: 'var', key: '--ai-chat-code-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'code-border-width' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-table-header-bg', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-fg) 5%, transparent)', label: 'table-header-bg' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-table-header-fg', type: 'color', def: '#6b7280', label: 'table-header-fg' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-table-row-divider', type: 'color', def: '#e5e7eb', label: 'table-row-divider' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-table-stripe-bg', type: 'text', def: 'transparent', label: 'table-stripe-bg' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-table-cell-padding', type: 'text', def: '6px 12px', label: 'table-cell-padding' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-link-color', type: 'color', def: '#4f46e5', label: 'link-color' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-link-hover-color', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-accent) 75%, var(--ai-chat-fg))', label: 'link-hover-color' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-strong-fg', type: 'text', def: 'inherit', label: 'strong-fg' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-heading-fg', type: 'text', def: 'inherit', label: 'heading-fg' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-marker-color', type: 'color', def: '#6b7280', label: 'marker-color' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-blockquote-border', type: 'color', def: '#e5e7eb', label: 'blockquote-border' },
-  { g: 'Reasoning', kind: 'var', key: '--ai-chat-reasoning-color', type: 'color', def: '#6b7280', label: 'reasoning-color' },
-  { g: 'Reasoning', kind: 'var', key: '--ai-chat-reasoning-font-size', type: 'text', def: '0.92em', label: 'reasoning-font-size' },
-  { g: 'Reasoning', kind: 'var', key: '--ai-chat-reasoning-border-color', type: 'color', def: '#e5e7eb', label: 'reasoning-border-color' },
-  { g: 'Reasoning', kind: 'var', key: '--ai-chat-reasoning-max-height', type: 'range', def: 320, min: 80, max: 800, fmt: px, label: 'reasoning-max-height' },
-  { g: 'Tool calls', kind: 'var', key: '--ai-chat-tool-bg', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-fg) 3%, transparent)', label: 'tool-bg' },
-  { g: 'Tool calls', kind: 'var', key: '--ai-chat-tool-border-color', type: 'color', def: '#e5e7eb', label: 'tool-border-color' },
-  { g: 'Tool calls', kind: 'var', key: '--ai-chat-tool-radius', type: 'range', def: 8, min: 0, max: 20, fmt: px, label: 'tool-radius' },
-  { g: 'Tool calls', kind: 'var', key: '--ai-chat-tool-font-size', type: 'text', def: '0.9em', label: 'tool-font-size' },
-  { g: 'Tool calls', kind: 'var', key: '--ai-chat-tool-running-color', type: 'color', def: '#4f46e5', label: 'tool-running-color' },
-  { g: 'Tool calls', kind: 'var', key: '--ai-chat-tool-success-color', type: 'color', def: '#16a34a', label: 'tool-success-color' },
-  { g: 'Tool calls', kind: 'var', key: '--ai-chat-tool-error-color', type: 'color', def: '#dc2626', label: 'tool-error-color' },
-  { g: 'Tool calls', kind: 'var', key: '--ai-chat-tool-output-max-height', type: 'range', def: 320, min: 80, max: 800, fmt: px, label: 'tool-output-max-height' },
-  { g: 'Reply content', kind: 'var', key: '--ai-chat-table-radius', type: 'range', def: 8, min: 0, max: 20, fmt: px, label: 'table-radius' },
-  { g: 'Borders', kind: 'var', key: '--ai-chat-table-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'table-border-width' },
-  { g: 'Borders', kind: 'var', key: '--ai-chat-image-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'image-border-width',
-    hint: 'Hairline edge on attached/sent images. 0 removes it.' },
+  { g: 'Border lines', kind: 'var', key: '--ai-chat-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'All lines' },
+  { g: 'Border lines', kind: 'var', key: '--ai-chat-input-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'Around the input' },
+  { g: 'Border lines', kind: 'var', key: '--ai-chat-composer-border-width', type: 'range', def: 0, min: 0, max: 4, fmt: px, label: 'Above the input area' },
+  { g: 'Border lines', kind: 'var', key: '--ai-chat-header-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'Under the top bar' },
+  { g: 'Border lines', kind: 'var', key: '--ai-chat-code-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'Around code' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-table-header-bg', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-fg) 5%, transparent)', label: 'Table header background' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-table-header-fg', type: 'color', def: '#6b7280', label: 'Table header text' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-table-row-divider', type: 'color', def: '#e5e7eb', label: 'Lines between table rows' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-table-stripe-bg', type: 'text', def: 'transparent', label: 'Every second table row' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-table-cell-padding', type: 'text', def: '6px 12px', label: 'Space inside table cells' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-link-color', type: 'color', def: '#4f46e5', label: 'Links' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-link-hover-color', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-accent) 75%, var(--ai-chat-fg))', label: 'Links, mouse over' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-strong-fg', type: 'text', def: 'inherit', label: 'Bold text' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-heading-fg', type: 'text', def: 'inherit', label: 'Headings' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-marker-color', type: 'color', def: '#6b7280', label: 'List bullets and numbers' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-blockquote-border', type: 'color', def: '#e5e7eb', label: 'Line beside quotes' },
+  { g: 'AI thinking', kind: 'var', key: '--ai-chat-reasoning-color', type: 'color', def: '#6b7280', label: 'Text color' },
+  { g: 'AI thinking', kind: 'var', key: '--ai-chat-reasoning-font-size', type: 'text', def: '0.92em', label: 'Text size' },
+  { g: 'AI thinking', kind: 'var', key: '--ai-chat-reasoning-border-color', type: 'color', def: '#e5e7eb', label: 'Line color' },
+  { g: 'AI thinking', kind: 'var', key: '--ai-chat-reasoning-max-height', type: 'range', def: 320, min: 80, max: 800, fmt: px, label: 'Height before it scrolls' },
+  { g: 'AI tools', kind: 'var', key: '--ai-chat-tool-bg', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-fg) 3%, transparent)', label: 'Background' },
+  { g: 'AI tools', kind: 'var', key: '--ai-chat-tool-border-color', type: 'color', def: '#e5e7eb', label: 'Line color' },
+  { g: 'AI tools', kind: 'var', key: '--ai-chat-tool-radius', type: 'range', def: 8, min: 0, max: 20, fmt: px, label: 'Corners' },
+  { g: 'AI tools', kind: 'var', key: '--ai-chat-tool-font-size', type: 'text', def: '0.9em', label: 'Text size' },
+  { g: 'AI tools', kind: 'var', key: '--ai-chat-tool-running-color', type: 'color', def: '#4f46e5', label: 'While it runs' },
+  { g: 'AI tools', kind: 'var', key: '--ai-chat-tool-success-color', type: 'color', def: '#16a34a', label: 'When it worked' },
+  { g: 'AI tools', kind: 'var', key: '--ai-chat-tool-error-color', type: 'color', def: '#dc2626', label: 'When it failed' },
+  { g: 'AI tools', kind: 'var', key: '--ai-chat-tool-output-max-height', type: 'range', def: 320, min: 80, max: 800, fmt: px, label: 'Height before the result scrolls' },
+  { g: 'Tables, links and headings', kind: 'var', key: '--ai-chat-table-radius', type: 'range', def: 8, min: 0, max: 20, fmt: px, label: 'Table corners' },
+  { g: 'Border lines', kind: 'var', key: '--ai-chat-table-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'Around tables' },
+  { g: 'Border lines', kind: 'var', key: '--ai-chat-image-border-width', type: 'range', def: 1, min: 0, max: 4, fmt: px, label: 'Around images' },
 
   // ---------- Focus ring ----------
-  { g: 'Focus ring', kind: 'var', key: '--ai-chat-focus-color', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-accent) 55%, transparent)', label: 'focus-color',
-    hint: 'Keyboard focus ring (:focus-visible only). Defaults to a softened accent — try a solid color or a different alpha.' },
-  { g: 'Focus ring', kind: 'var', key: '--ai-chat-focus-width', type: 'range', def: 2, min: 0, max: 6, fmt: px, label: 'focus-width',
-    hint: '0 removes the ring (not recommended — it is an accessibility affordance).' },
-  { g: 'Focus ring', kind: 'var', key: '--ai-chat-focus-offset', type: 'range', def: 2, min: 0, max: 6, fmt: px, label: 'focus-offset' },
+  { g: 'Keyboard outline', kind: 'var', key: '--ai-chat-focus-color', type: 'text', def: 'color-mix(in srgb, var(--ai-chat-accent) 55%, transparent)', label: 'Color' },
+  { g: 'Keyboard outline', kind: 'var', key: '--ai-chat-focus-width', type: 'range', def: 2, min: 0, max: 6, fmt: px, label: 'Thickness',
+    hint: 'Keep at least 1, so keyboard users can see where they are.' },
+  { g: 'Keyboard outline', kind: 'var', key: '--ai-chat-focus-offset', type: 'range', def: 2, min: 0, max: 6, fmt: px, label: 'Distance from the button' },
 
   // ---------- Type & size ----------
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-font', type: 'text', def: '', label: 'font',
-    hint: 'e.g. Georgia, serif — blank uses the system stack.' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-font-mono', type: 'text', def: '', label: 'font-mono' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-font-size', type: 'range', def: 15, min: 11, max: 22, fmt: px, label: 'font-size' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-line-height', type: 'range', def: 1.55, min: 1.1, max: 2.2, step: 0.05, label: 'line-height' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-max-width', type: 'range', def: 760, min: 320, max: 1200, fmt: px, label: 'max-width' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-gap', type: 'range', def: 16, min: 0, max: 44, fmt: px, label: 'gap' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-avatar-bg', type: 'color', def: '#f3f4f6', label: 'avatar-bg' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-avatar-size', type: 'range', def: 32, min: 18, max: 56, fmt: px, label: 'avatar-size' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-button-size', type: 'range', def: 42, min: 24, max: 60, fmt: px, label: 'button-size' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-send-size', type: 'range', def: 34, min: 20, max: 52, fmt: px, label: 'send-size' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-clear-size', type: 'range', def: 32, min: 20, max: 52, fmt: px, label: 'clear-size' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-jump-size', type: 'range', def: 36, min: 20, max: 56, fmt: px, label: 'jump-size' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-action-size', type: 'range', def: 28, min: 18, max: 44, fmt: px, label: 'action-size',
-    hint: 'Per-message copy/edit button size.' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-input-max-height', type: 'range', def: 200, min: 60, max: 420, fmt: px, label: 'input-max-height' },
-  { g: 'Type & size', kind: 'var', key: '--ai-chat-show-avatars', type: 'select', def: 'grid', label: 'show-avatars',
-    options: [['grid', 'grid (show)'], ['none', 'none (force-hide)']],
-    hint: 'none hides avatars even when slotted.' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-font', type: 'text', def: '', label: 'Font',
+    hint: 'For example Georgia, serif. Empty uses the computer\'s own font.' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-font-mono', type: 'text', def: '', label: 'Font for code' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-font-size', type: 'range', def: 15, min: 11, max: 22, fmt: px, label: 'Text size' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-line-height', type: 'range', def: 1.55, min: 1.1, max: 2.2, step: 0.05, label: 'Space between lines' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-max-width', type: 'range', def: 760, min: 320, max: 1200, fmt: px, label: 'Widest the chat gets' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-gap', type: 'range', def: 16, min: 0, max: 44, fmt: px, label: 'Space between messages' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-avatar-bg', type: 'color', def: '#f3f4f6', label: 'Behind the pictures' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-avatar-size', type: 'range', def: 32, min: 18, max: 56, fmt: px, label: 'Pictures' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-button-size', type: 'range', def: 42, min: 24, max: 60, fmt: px, label: 'Buttons' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-send-size', type: 'range', def: 34, min: 20, max: 52, fmt: px, label: 'Send button' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-clear-size', type: 'range', def: 32, min: 20, max: 52, fmt: px, label: 'New chat button' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-jump-size', type: 'range', def: 36, min: 20, max: 56, fmt: px, label: 'Jump to latest button' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-action-size', type: 'range', def: 28, min: 18, max: 44, fmt: px, label: 'Copy and edit buttons' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-input-max-height', type: 'range', def: 200, min: 60, max: 420, fmt: px, label: 'Tallest the input gets' },
+  { g: 'Fonts and sizes', kind: 'var', key: '--ai-chat-show-avatars', type: 'select', def: 'grid', label: 'Show pictures',
+    options: [['grid', 'yes'], ['none', 'no']],
+    hint: 'Only matters if you add pictures.' },
 
   // ---------- Spacing ----------
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-bubble-padding', type: 'text', def: '4px 14px', label: 'bubble-padding' },
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-input-padding', type: 'text', def: '8px 14px 2px', label: 'input-padding' },
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-messages-padding', type: 'text', def: '20px 16px 12px', label: 'messages-padding' },
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-messages-scrollbar-gutter', type: 'text', def: 'stable', label: 'messages-scrollbar-gutter' },
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-composer-padding', type: 'text', def: '12px 16px 16px', label: 'composer-padding' },
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-header-padding', type: 'text', def: '10px 16px', label: 'header-padding' },
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-aside-width', type: 'range', def: 260, min: 150, max: 400, fmt: px, label: 'aside-width' },
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-aside-padding', type: 'text', def: '12px', label: 'aside-padding' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-aside-drawer-bg', type: 'color', def: '#ffffff', label: 'aside-drawer-bg' },
-  { g: 'Colors', kind: 'var', key: '--ai-chat-aside-scrim', type: 'text', def: 'rgb(0 0 0 / 0.3)', label: 'aside-scrim' },
-  { g: 'Spacing', kind: 'var', key: '--ai-chat-aside-scrollbar-gutter', type: 'text', def: 'auto', label: 'aside-scrollbar-gutter' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-bubble-padding', type: 'text', def: '4px 14px', label: 'Inside message bubbles' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-input-padding', type: 'text', def: '8px 14px 2px', label: 'Inside the input' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-messages-padding', type: 'text', def: '20px 16px 12px', label: 'Around the messages' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-messages-scrollbar-gutter', type: 'text', def: 'stable', label: 'Room for the scrollbar' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-composer-padding', type: 'text', def: '12px 16px 16px', label: 'Around the input' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-header-padding', type: 'text', def: '10px 16px', label: 'Inside the top bar' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-aside-width', type: 'range', def: 260, min: 150, max: 400, fmt: px, label: 'Sidebar width' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-aside-padding', type: 'text', def: '12px', label: 'Inside the sidebar' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-aside-drawer-bg', type: 'color', def: '#ffffff', label: 'Sidebar on small screens' },
+  { g: 'Colors', kind: 'var', key: '--ai-chat-aside-scrim', type: 'text', def: 'rgb(0 0 0 / 0.3)', label: 'Shade behind that sidebar' },
+  { g: 'Spacing', kind: 'var', key: '--ai-chat-aside-scrollbar-gutter', type: 'text', def: 'auto', label: 'Room for the sidebar scrollbar' },
 
   // ---------- Labels ----------
-  { g: 'Labels (i18n)', kind: 'label', key: 'userName', type: 'text', def: 'You' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'assistantName', type: 'text', def: 'AI bot' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'headerTitle', type: 'text', def: 'Chat' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'clearChat', type: 'text', def: 'New chat' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'retry', type: 'text', def: 'Retry' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'emptyHeading', type: 'text', def: 'Start a conversation' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'emptyBody', type: 'text', def: 'Ask anything to get started.' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'emptyResponse', type: 'text', def: 'No response.' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'typing', type: 'text', def: 'Assistant is typing' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'copy', type: 'text', def: 'Copy' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'copied', type: 'text', def: 'Copied!' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'copyMessage', type: 'text', def: 'Copy message' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'edit', type: 'text', def: 'Edit' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'saveEdit', type: 'text', def: 'Save' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'cancelEdit', type: 'text', def: 'Cancel' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'send', type: 'text', def: 'Send message' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'stop', type: 'text', def: 'Stop' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'jumpToLatest', type: 'text', def: 'Jump to latest' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'inputLabel', type: 'text', def: 'Message' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'messagesRegion', type: 'text', def: 'Chat messages' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'thinking', type: 'text', def: 'Thinking…' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'thoughtFor', type: 'text', def: 'Thought for {duration}' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'thoughtProcess', type: 'text', def: 'Thought process' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'toolPending', type: 'text', def: 'Preparing…' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'toolRunning', type: 'text', def: 'Running…' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'toolSuccess', type: 'text', def: 'Done' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'toolError', type: 'text', def: 'Failed' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'toolIncomplete', type: 'text', def: "Didn't finish" },
-  { g: 'Labels (i18n)', kind: 'label', key: 'toolNotRun', type: 'text', def: 'Not run' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'toolInput', type: 'text', def: 'Input' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'toolOutput', type: 'text', def: 'Result' },
-  { g: 'Labels (i18n)', kind: 'label', key: 'moreCharacters', type: 'text', def: '… and {count} more characters. Copy has all of it.' },
+  { g: 'Text and translation', kind: 'label', key: 'userName', label: 'Your name', type: 'text', def: 'You' },
+  { g: 'Text and translation', kind: 'label', key: 'assistantName', label: 'AI name', type: 'text', def: 'AI bot' },
+  { g: 'Text and translation', kind: 'label', key: 'headerTitle', label: 'Title in the top bar', type: 'text', def: 'Chat' },
+  { g: 'Text and translation', kind: 'label', key: 'clearChat', label: 'New chat button', type: 'text', def: 'New chat' },
+  { g: 'Text and translation', kind: 'label', key: 'retry', label: 'Retry button', type: 'text', def: 'Retry' },
+  { g: 'Text and translation', kind: 'label', key: 'emptyHeading', label: 'Title when empty', type: 'text', def: 'Start a conversation' },
+  { g: 'Text and translation', kind: 'label', key: 'emptyBody', label: 'Text when empty', type: 'text', def: 'Ask anything to get started.' },
+  { g: 'Text and translation', kind: 'label', key: 'emptyResponse', label: 'When the AI says nothing', type: 'text', def: 'No response.' },
+  { g: 'Text and translation', kind: 'label', key: 'typing', label: 'While the AI is typing', type: 'text', def: 'Assistant is typing' },
+  { g: 'Text and translation', kind: 'label', key: 'copy', label: 'Copy code button', type: 'text', def: 'Copy' },
+  { g: 'Text and translation', kind: 'label', key: 'copied', label: 'After copying', type: 'text', def: 'Copied!' },
+  { g: 'Text and translation', kind: 'label', key: 'copyMessage', label: 'Copy message button', type: 'text', def: 'Copy message' },
+  { g: 'Text and translation', kind: 'label', key: 'edit', label: 'Edit button', type: 'text', def: 'Edit' },
+  { g: 'Text and translation', kind: 'label', key: 'saveEdit', label: 'Save an edit', type: 'text', def: 'Save' },
+  { g: 'Text and translation', kind: 'label', key: 'cancelEdit', label: 'Cancel an edit', type: 'text', def: 'Cancel' },
+  { g: 'Text and translation', kind: 'label', key: 'send', label: 'Send button', type: 'text', def: 'Send message' },
+  { g: 'Text and translation', kind: 'label', key: 'stop', label: 'Stop button', type: 'text', def: 'Stop' },
+  { g: 'Text and translation', kind: 'label', key: 'jumpToLatest', label: 'Jump to latest button', type: 'text', def: 'Jump to latest' },
+  { g: 'Text and translation', kind: 'label', key: 'inputLabel', label: 'Input, for screen readers', type: 'text', def: 'Message' },
+  { g: 'Text and translation', kind: 'label', key: 'messagesRegion', label: 'Message list, for screen readers', type: 'text', def: 'Chat messages' },
+  { g: 'Text and translation', kind: 'label', key: 'thinking', label: 'While the AI thinks', type: 'text', def: 'Thinking…' },
+  { g: 'Text and translation', kind: 'label', key: 'thoughtFor', label: 'After thinking, with the time', type: 'text', def: 'Thought for {duration}' },
+  { g: 'Text and translation', kind: 'label', key: 'thoughtProcess', label: 'After thinking, without the time', type: 'text', def: 'Thought process' },
+  { g: 'Text and translation', kind: 'label', key: 'toolPending', label: 'Tool is getting ready', type: 'text', def: 'Preparing…' },
+  { g: 'Text and translation', kind: 'label', key: 'toolRunning', label: 'Tool is running', type: 'text', def: 'Running…' },
+  { g: 'Text and translation', kind: 'label', key: 'toolSuccess', label: 'Tool worked', type: 'text', def: 'Done' },
+  { g: 'Text and translation', kind: 'label', key: 'toolError', label: 'Tool failed', type: 'text', def: 'Failed' },
+  { g: 'Text and translation', kind: 'label', key: 'toolIncomplete', label: 'Tool was cut off', type: 'text', def: "Didn't finish" },
+  { g: 'Text and translation', kind: 'label', key: 'toolNotRun', label: 'Tool was never run', type: 'text', def: 'Not run' },
+  { g: 'Text and translation', kind: 'label', key: 'toolInput', label: 'What the tool got', type: 'text', def: 'Input' },
+  { g: 'Text and translation', kind: 'label', key: 'toolOutput', label: 'What the tool gave back', type: 'text', def: 'Result' },
+  { g: 'Text and translation', kind: 'label', key: 'moreCharacters', label: 'When a tool result is very long', type: 'text', def: '… and {count} more characters. Copy has all of it.' },
 
   // ---------- Host page (not the component) ----------
-  { g: 'Host page', kind: 'frame', key: 'frameRadius', css: 'borderRadius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'wrapper radius',
-    hint: 'The playground\'s own box. It clips the widget — if this is square, outer-radius looks ignored.' },
-  { g: 'Host page', kind: 'frame', key: 'frameShadow', css: 'boxShadow', type: 'select', def: 'none', label: 'wrapper shadow',
+  { g: 'Box around the chat', kind: 'frame', key: 'frameRadius', css: 'borderRadius', type: 'range', def: 8, min: 0, max: 28, fmt: px, label: 'Corners',
+    hint: 'This box belongs to the playground, not to the chat.' },
+  { g: 'Box around the chat', kind: 'frame', key: 'frameShadow', css: 'boxShadow', type: 'select', def: 'none', label: 'Shadow',
     options: [['none', 'none'], ['0 1px 3px rgba(0,0,0,.1)', 'subtle'], ['0 12px 32px rgba(0,0,0,.18)', 'strong']] },
 ];
 
 /** One-click looks. Values are exactly what `state` holds. */
 export const PRESETS = [
-  { name: 'Default', desc: 'Ship-as-is', swatches: ['#4f46e5', '#fff', '#f3f4f6'], values: {} },
+  { name: 'Default', desc: 'How it comes', swatches: ['#4f46e5', '#fff', '#f3f4f6'], values: {} },
   {
     name: 'ChatGPT-ish', desc: 'Plain, roomy', swatches: ['#10a37f', '#fff', '#f7f7f8'],
     values: {
@@ -317,7 +311,24 @@ export const PRESETS = [
    Panel builder — renders CONTROLS into the sidebar.
    =========================================================================== */
 
-const GROUPS_OPEN = new Set(['Transport', 'Behaviour']);
+/** One plain sentence under each group's name. */
+const GROUP_HINTS = {
+  'Show or hide': 'Turn parts of the chat on or off.',
+  'Files and images': 'Let people send files with a message.',
+  'Your own icons and content': 'Put your own pictures, icons or buttons in the chat. These are examples.',
+  'Colors': 'Start with the main color.',
+  'Rounded corners': '0 is square.',
+  'Border lines': 'How thick the lines are. 0 hides them.',
+  'Tables, links and headings': 'How formatted replies look.',
+  'AI thinking': 'The panel that shows how the AI thought. Pick the demo reply "Reasoning" to see it.',
+  'AI tools': 'The rows that show a tool the AI used, like a search. Pick the demo reply "Agent" to see them.',
+  'Keyboard outline': 'The outline around a button when you press Tab.',
+  'Spacing': 'Empty space around and inside things.',
+  'Text and translation': 'Every word the chat shows. Change them or translate them.',
+  'Box around the chat': 'Part of this page, not of the chat.',
+};
+
+const GROUPS_OPEN = new Set(['AI model', 'Basics']);
 
 // Toggling one of these reveals/hides other controls (via their `showIf`), so a
 // change must rebuild the panel. `showIf` is a function we can't introspect, so
@@ -332,7 +343,7 @@ export function buildPanel(root, ctx) {
   root.innerHTML = '';
 
   // ---- Presets ----
-  root.appendChild(group('Presets', true, (body) => {
+  root.appendChild(group('Ready-made looks', true, (body) => {
     const grid = el('div', 'preset-grid');
     for (const p of PRESETS) {
       const b = el('button', 'preset');
@@ -351,16 +362,16 @@ export function buildPanel(root, ctx) {
   root.appendChild(group('Try it', true, (body) => {
     const g1 = el('div', 'btn-grid');
     g1.append(
-      action('Seed a conversation', () => onAction('seed')),
-      action('14 messages (scroll)', () => onAction('long')),
-      action('Fail next request', () => onAction('failNext')),
-      action('Stop stream', () => onAction('stop')),
-      action('Clear', () => onAction('clear')),
-      action('Reset all controls', () => onAction('reset')),
+      action('Show an example chat', () => onAction('seed')),
+      action('Show a long chat', () => onAction('long')),
+      action('Make a reply fail', () => onAction('failNext')),
+      action('Stop the reply', () => onAction('stop')),
+      action('Empty the chat', () => onAction('clear')),
+      action('Undo all changes', () => onAction('reset')),
     );
     body.appendChild(g1);
     const hint = el('p', 'hint');
-    hint.textContent = 'Keyboard: Enter sends, Shift+Enter newline, Esc stops a stream.';
+    hint.textContent = 'Keys: Enter sends, Shift+Enter starts a new line, Esc stops the reply.';
     body.appendChild(hint);
   }, openState));
 
@@ -371,11 +382,16 @@ export function buildPanel(root, ctx) {
   for (const gname of groups) {
     const items = CONTROLS.filter((c) => c.g === gname);
     root.appendChild(group(gname, GROUPS_OPEN.has(gname), (body) => {
+      if (GROUP_HINTS[gname]) {
+        const about = el('p', 'hint');
+        about.textContent = GROUP_HINTS[gname];
+        body.appendChild(about);
+      }
       for (const c of items) {
         if (c.showIf && !c.showIf(get)) continue;
         body.appendChild(widget(c, ctx));
       }
-      if (gname === 'Transport') {
+      if (gname === 'AI model') {
         const st = el('p', 'status');
         st.id = 'transportStatus';
         // Re-render the current status: this panel gets rebuilt when the
@@ -389,24 +405,24 @@ export function buildPanel(root, ctx) {
   }
 
   // ---- Event log ----
-  root.appendChild(group('Event log', false, (body) => {
+  root.appendChild(group('Messages to your app', false, (body) => {
     const p = el('p', 'hint');
-    p.textContent = 'What your app would receive from the component.';
+    p.textContent = 'What the chat tells your app while you use it.';
     const pre = document.createElement('pre');
     pre.id = 'eventLog';
     pre.className = 'mono';
     pre.style.cssText = 'margin:0;max-height:150px;overflow:auto;white-space:pre-wrap;line-height:1.5';
-    pre.textContent = 'No events yet.';
+    pre.textContent = 'Nothing yet. Send a message.';
     body.append(p, pre);
   }, openState));
 
   function widget(c, { get, set }) {
-    const row = el('div', c.type === 'textarea' || c.hint ? 'row row--stack' : 'row');
+    // A checkbox stays on the right, in line with the others, hint or not.
+    const row = el('div', c.type === 'textarea' || (c.hint && c.type !== 'bool') ? 'row row--stack' : 'row');
     const lab = document.createElement('label');
     lab.textContent = c.label ?? c.key;
-    if (c.kind === 'var' || c.kind === 'label') {
-      lab.title = c.key;
-    }
+    // The plain name is what you read; the name you type in code is the tooltip.
+    if (c.kind !== 'meta' && c.kind !== 'frame') lab.title = `In code: ${c.key.replace('slot:', 'slot=')}`;
 
     let input;
     if (c.type === 'bool') {
@@ -473,11 +489,18 @@ export function buildPanel(root, ctx) {
     }
 
     row.append(lab, input);
+    // Tie the name and the hint to the control: clicking the name works, and a
+    // screen reader says both.
+    const field = input.matches('input, select, textarea') ? input : input.querySelector('input');
+    field.id = `ctl-${c.key.replace(/[^\w-]/g, '-')}`;
+    lab.htmlFor = field.id;
     if (c.hint) {
       const h = el('p', 'hint');
+      h.id = `${field.id}-hint`;
       h.textContent = c.hint;
-      row.appendChild(h);
-      row.insertBefore(h, input);
+      field.setAttribute('aria-describedby', h.id);
+      if (c.type === 'bool') row.append(h);
+      else row.insertBefore(h, input);
     }
     return row;
   }
