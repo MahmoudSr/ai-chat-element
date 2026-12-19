@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type HeadConfig } from 'vitepress';
+import { version } from '../../package.json';
 
 /**
  * Docs site for ai-chat-element.
@@ -278,7 +279,7 @@ export default defineConfig({
       // Not a VitePress page: built separately and placed at /playground/
       // (npm run build:pages), so it is linked by full address.
       { text: 'Playground', link: SITE + 'playground/' },
-      { text: '0.7.0', link: 'https://github.com/MahmoudSr/ai-chat-element/blob/main/CHANGELOG.md' },
+      { text: version, link: 'https://github.com/MahmoudSr/ai-chat-element/blob/main/CHANGELOG.md' },
     ],
     sidebar: {
       '/guide/': docsSidebar,

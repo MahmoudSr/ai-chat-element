@@ -20,6 +20,9 @@ import {
 import { extractApi } from '../site/reference/extract.ts';
 import { attributeGroups, cssVarGroups, labelGroups, partGroups } from '../site/reference/groups.ts';
 import { DEFAULT_LABELS } from '../src/labels.ts';
+import { version } from '../package.json';
+import readme from '../README.md?raw';
+import aiUsage from '../AI_USAGE.md?raw';
 
 /**
  * The docs site must only name things that exist in the code. Every page under
@@ -234,6 +237,18 @@ describe('the docs site only names real API', () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+});
+
+describe('copy-paste snippets load the current release', () => {
+  // The 0.7.1 security fix shipped while these still said 0.7.0, so anyone
+  // copying a snippet got the version without it.
+  it('every pinned ai-chat-element@x.y.z matches package.json', () => {
+    const pins = [...all, ['README.md', readme], ['AI_USAGE.md', aiUsage]].flatMap(([file, src]) =>
+      [...src.matchAll(/ai-chat-element@(\d+\.\d+\.\d+)/g)].map((m) => ({ file, pinned: m[1] })),
+    );
+    expect(pins.length).toBeGreaterThan(0);
+    expect(pins.filter((p) => p.pinned !== version)).toEqual([]);
   });
 });
 

@@ -68,8 +68,8 @@ chat.transport = functionAdapter(async function* (messages, signal) {
 5. **In React**, set `.transport` in a `useEffect` via a `ref` — you cannot pass
    an object through JSX props to a custom element reliably. Also add a JSX type
    shim (see below).
-6. **Model IDs:** OpenAI e.g. `gpt-4o-mini`; Anthropic e.g. `claude-sonnet-5`,
-   `claude-opus-4-8`, `claude-haiku-4-5` (no date suffixes). For a local Ollama
+6. **Model IDs:** OpenAI e.g. `gpt-4o-mini`; Anthropic e.g. `claude-sonnet-5-5`,
+   `claude-opus-5-5`, `claude-haiku-5-5` (no date suffixes). For a local Ollama
    server, set `baseURL: 'http://localhost:11434/v1/chat/completions'` and any
    model you've pulled (e.g. `llama3.2`), with no `apiKey`.
 
