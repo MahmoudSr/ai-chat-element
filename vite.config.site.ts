@@ -9,15 +9,11 @@ import { resolve } from 'node:path';
  * interfere: that one emits a package into dist/, this one emits a website into
  * dist-site/. The examples import `../src/*.ts` directly, which the dev server
  * compiles on the fly — static hosting can't, hence this build step.
- *
- * `base` must match the repo name: Pages serves the project site from
- * https://<user>.github.io/<repo>/, so asset URLs need that prefix.
  */
 export default defineConfig({
-  // Must match the repo name: Pages serves a project site from
-  // https://<user>.github.io/<repo>/, so every asset URL needs that prefix.
-  // Serving this output from any other path 404s all of them.
-  base: '/ai-chat-element/',
+  // The site has its own domain, so it is served from the root. Must match
+  // `base` in site/.vitepress/config.ts.
+  base: '/',
   build: {
     outDir: 'dist-site',
     emptyOutDir: true,

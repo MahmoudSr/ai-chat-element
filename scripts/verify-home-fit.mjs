@@ -45,14 +45,14 @@ for (const size of SIZES) {
   const [width, height] = size.split('x').map(Number);
   const page = await browser.newPage({ viewport: { width, height } });
   await page.route('http://site.test/**', (route) => {
-    let p = new URL(route.request().url()).pathname.replace(/^\/ai-chat-element\//, '');
+    let p = new URL(route.request().url()).pathname.replace(/^\//, '');
     if (p === '' || p.endsWith('/')) p += 'index.html';
     let f = path.join(dist, p);
     if (!fs.existsSync(f) && fs.existsSync(f + '.html')) f += '.html';
     if (!fs.existsSync(f)) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] ?? 'application/octet-stream' });
   });
-  await page.goto('http://site.test/ai-chat-element/', { waitUntil: 'networkidle' });
+  await page.goto('http://site.test/', { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   // Let the strips finish turning to their fitted angles (0.7s transition).
   await page.waitForTimeout(1500);

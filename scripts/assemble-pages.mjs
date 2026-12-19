@@ -29,7 +29,7 @@ fs.cpSync(path.join(playground, 'playground/assets'), path.join(docs, 'playgroun
 // The old address. Pages can't send a real 301, so: a canonical link for
 // search engines, an instant script redirect that keeps ?query and #hash, and
 // a meta refresh plus a plain link for when scripts are off.
-const target = '/ai-chat-element/playground/';
+const target = '/playground/';
 fs.mkdirSync(path.join(docs, 'examples'), { recursive: true });
 fs.writeFileSync(
   path.join(docs, 'examples/playground.html'),
@@ -38,7 +38,7 @@ fs.writeFileSync(
 <head>
 <meta charset="utf-8">
 <title>The playground has moved</title>
-<link rel="canonical" href="https://mahmoudsr.github.io${target}">
+<link rel="canonical" href="https://ai-chat-element.dev${target}">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=${target}">
 <script>location.replace(${JSON.stringify(target)} + location.search + location.hash);</script>

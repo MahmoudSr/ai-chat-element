@@ -5,8 +5,8 @@ name: Deploy site
 # pins current (.github/dependabot.yml).
 
 # Publishes the docs site and the playground to GitHub Pages:
-#   https://mahmoudsr.github.io/ai-chat-element/             the docs
-#   https://mahmoudsr.github.io/ai-chat-element/playground/  the playground
+#   https://ai-chat-element.dev/             the docs
+#   https://ai-chat-element.dev/playground/  the playground
 # (the old /examples/playground.html redirects to /playground/).
 #
 # Both import src/ directly, so they are built (npm run build:pages) rather

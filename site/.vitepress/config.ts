@@ -1,13 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type HeadConfig } from 'vitepress';
-import { version } from '../../package.json';
 
 /**
  * Docs site for ai-chat-element.
  *
- * Served by GitHub Pages as a project site, so every URL lives under
- * /ai-chat-element/ (must match the repo name). The playground is built by
+ * Served by GitHub Pages at the root of its own domain (set in the repo's Pages
+ * settings; a workflow deploy ignores CNAME files). The playground is built by
  * vite.config.site.ts and published next to these pages.
  *
  * The live <ai-chat> demos import the component from ../src directly, so the
@@ -84,7 +83,7 @@ const docsSidebar = [
 ];
 
 /** The deployed site's address. Canonical URLs, the sitemap and llms.txt use it. */
-const SITE = 'https://mahmoudsr.github.io/ai-chat-element/';
+const SITE = 'https://ai-chat-element.dev/';
 const REPO = 'https://github.com/MahmoudSr/ai-chat-element';
 const DESCRIPTION =
   'A streaming AI chat UI as a Web Component. One tag in React, Vue, Angular, Svelte or plain HTML, connected to OpenAI, Anthropic, Ollama or your own API.';
@@ -207,7 +206,7 @@ const pkg = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta
 export default defineConfig({
   title: 'ai-chat-element',
   description: DESCRIPTION,
-  base: '/ai-chat-element/',
+  base: '/',
   lang: 'en',
   cleanUrls: true,
   lastUpdated: false,
@@ -226,7 +225,7 @@ export default defineConfig({
   buildEnd: (siteConfig) => writeLlmsTxt(siteConfig.srcDir, siteConfig.outDir),
 
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/ai-chat-element/rivet.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/rivet.svg' }],
     ['meta', { name: 'theme-color', content: '#F4F5F7' }],
   ],
 
@@ -279,7 +278,7 @@ export default defineConfig({
       // Not a VitePress page: built separately and placed at /playground/
       // (npm run build:pages), so it is linked by full address.
       { text: 'Playground', link: SITE + 'playground/' },
-      { text: version, link: 'https://github.com/MahmoudSr/ai-chat-element/blob/main/CHANGELOG.md' },
+      { text: pkg.version, link: 'https://github.com/MahmoudSr/ai-chat-element/blob/main/CHANGELOG.md' },
     ],
     sidebar: {
       '/guide/': docsSidebar,

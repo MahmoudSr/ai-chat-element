@@ -63,7 +63,7 @@ be made to look like the host product rather than like a widget.
 - Built-in adapters: `openAIAdapter` (OpenAI-compatible), `anthropicAdapter`,
   `functionAdapter` (any async generator).
 - Site stack (decided): VitePress in `site/`, fully custom theme, hosted on
-  GitHub Pages at `mahmoudsr.github.io/ai-chat-element/`. The playground moves to
+  GitHub Pages at `ai-chat-element.dev`. The playground moves to
   `/playground/`; the old `/examples/playground.html` URL must keep working.
 - Reference tables (CSS variables, parts, slots, labels, attributes) are
   generated from source so they cannot drift; only descriptions are hand-written,
