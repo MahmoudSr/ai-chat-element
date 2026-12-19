@@ -6,21 +6,32 @@
     <title>ai-chat-element — playground</title>
     <style>
       :root {
-        --pg-bg: #f6f7f9;
-        --pg-panel: #fff;
+        /* The docs site's palette and fonts (site/.vitepress/theme/styles/tokens.css).
+           Text is 7:1 or better, the edge of a control 3:1 or better:
+           test/playground.test.ts measures them. */
+        --pg-bg: #f4f5f7;
+        --pg-panel: #ffffff;
         --pg-ink: #16181d;
-        --pg-soft: #6b7280;
-        --pg-line: #e5e7eb;
-        --pg-brand: #4f46e5;
-        --pg-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        --pg-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --pg-soft: #3a3e48;
+        --pg-line: #cfd2d8;
+        --pg-edge: #7d838d;
+        --pg-brand: #1f45e0;
+        --pg-ok: #0b5c4a;
+        --pg-err: #a11212;
+        --pg-font: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+        --pg-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
       }
       [data-pg="dark"] {
-        --pg-bg: #0a0c10;
-        --pg-panel: #12151b;
-        --pg-ink: #e6e8ec;
-        --pg-soft: #9099a8;
-        --pg-line: #232830;
+        color-scheme: dark;
+        --pg-bg: #0f1013;
+        --pg-panel: #17191e;
+        --pg-ink: #eceef2;
+        --pg-soft: #b9bdc7;
+        --pg-line: #353945;
+        --pg-edge: #7d838d;
+        --pg-brand: #a5b8ff;
+        --pg-ok: #5fd4b4;
+        --pg-err: #ff9d9d;
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -47,17 +58,17 @@
         display: flex; align-items: center; gap: 8px;
       }
       .bar h1 code {
-        font-family: var(--pg-mono); font-size: 12px; font-weight: 500;
+        font-family: var(--pg-mono); font-size: 13px; font-weight: 500;
         background: var(--pg-bg); border: 1px solid var(--pg-line);
         padding: 2px 6px; border-radius: 5px; color: var(--pg-soft);
       }
       .bar__spacer { flex: 1; }
-      .bar__note { font-size: 11.5px; color: var(--pg-soft); }
+      .bar__note { font-size: 12px; color: var(--pg-soft); }
 
       /* ---------- layout ---------- */
       .wrap { flex: 1; display: flex; min-height: 0; }
       .panel {
-        flex: none; width: 320px;
+        flex: none; width: 344px;
         background: var(--pg-panel);
         border-right: 1px solid var(--pg-line);
         overflow-y: auto;
@@ -81,8 +92,7 @@
       details.group > summary {
         cursor: pointer; user-select: none;
         padding: 11px 14px;
-        font-size: 12px; font-weight: 650; letter-spacing: 0.04em;
-        text-transform: uppercase; color: var(--pg-soft);
+        font-size: 15px; font-weight: 750; letter-spacing: 0; color: var(--pg-ink);
         display: flex; align-items: center; gap: 7px;
         list-style: none;
       }
@@ -91,35 +101,38 @@
         content: "▸"; font-size: 9px; transition: transform 0.12s ease;
       }
       details.group[open] > summary::before { transform: rotate(90deg); }
-      details.group > summary:hover { color: var(--pg-ink); }
+      details.group > summary:hover { color: var(--pg-brand); }
+      :is(.panel, .bar, .drawer, .dlg) :is(button, summary, input, select, textarea):focus-visible {
+        outline: 2px solid var(--pg-brand); outline-offset: 2px;
+      }
       .group__body { padding: 2px 14px 14px; display: grid; gap: 9px; }
 
       .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
-      .row > label { font-size: 12.5px; color: var(--pg-ink); }
+      .row > label { font-size: 13px; color: var(--pg-ink); }
       .row--stack { grid-template-columns: 1fr; gap: 4px; }
-      .hint { font-size: 11px; color: var(--pg-soft); line-height: 1.4; margin: -3px 0 2px; }
-      .mono { font-family: var(--pg-mono); font-size: 10.5px; color: var(--pg-soft); }
+      .hint { font-size: 12px; color: var(--pg-soft); line-height: 1.4; margin: -3px 0 2px; }
+      .mono { font-family: var(--pg-mono); font-size: 12px; color: var(--pg-soft); }
 
       input[type="text"], select, textarea {
-        font: inherit; font-size: 12.5px;
+        font: inherit; font-size: 13px;
         padding: 5px 7px; width: 100%;
-        border: 1px solid var(--pg-line); border-radius: 6px;
+        border: 1px solid var(--pg-edge); border-radius: 6px;
         background: var(--pg-bg); color: var(--pg-ink);
       }
-      textarea { resize: vertical; min-height: 54px; font-family: var(--pg-mono); font-size: 11.5px; }
+      textarea { resize: vertical; min-height: 54px; font-family: var(--pg-mono); font-size: 12px; }
       input[type="range"] { width: 118px; accent-color: var(--pg-brand); }
       input[type="color"] {
-        width: 30px; height: 24px; padding: 0; border: 1px solid var(--pg-line);
+        width: 30px; height: 24px; padding: 0; border: 1px solid var(--pg-edge);
         border-radius: 5px; background: none; cursor: pointer;
       }
       input[type="checkbox"] { accent-color: var(--pg-brand); width: 15px; height: 15px; cursor: pointer; }
-      .val { font-family: var(--pg-mono); font-size: 10.5px; color: var(--pg-soft); min-width: 42px; text-align: right; }
+      .val { font-family: var(--pg-mono); font-size: 12px; color: var(--pg-soft); min-width: 42px; text-align: right; }
       .num { display: flex; align-items: center; gap: 7px; }
 
       button.act {
-        font: inherit; font-size: 12px;
+        font: inherit; font-size: 13px;
         padding: 6px 9px; cursor: pointer;
-        border: 1px solid var(--pg-line); border-radius: 6px;
+        border: 1px solid var(--pg-edge); border-radius: 6px;
         background: var(--pg-bg); color: var(--pg-ink);
         text-align: left;
       }
@@ -127,22 +140,22 @@
       .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
       .btn-grid--3 { grid-template-columns: 1fr 1fr 1fr; }
 
-      .status { font-size: 11px; margin-top: 2px; min-height: 14px; }
-      .status.ok { color: #0d9488; }
-      .status.err { color: #dc2626; }
+      .status { font-size: 12px; margin-top: 2px; min-height: 14px; }
+      .status.ok { color: var(--pg-ok); }
+      .status.err { color: var(--pg-err); }
 
       .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
       .preset {
         cursor: pointer; text-align: left;
-        border: 1px solid var(--pg-line); border-radius: 7px;
+        border: 1px solid var(--pg-edge); border-radius: 7px;
         padding: 7px 8px; background: var(--pg-bg);
-        font: inherit; font-size: 11.5px; color: var(--pg-ink);
+        font: inherit; font-size: 12px; color: var(--pg-ink);
       }
       .preset:hover { border-color: var(--pg-brand); }
-      .preset b { display: block; font-size: 12px; font-weight: 600; margin-bottom: 1px; }
-      .preset span { color: var(--pg-soft); font-size: 10.5px; }
+      .preset b { display: block; font-size: 13px; font-weight: 600; margin-bottom: 1px; }
+      .preset span { color: var(--pg-soft); font-size: 12px; }
       .swatches { display: flex; gap: 3px; margin-top: 5px; }
-      .swatches i { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(0,0,0,.12); }
+      .swatches i { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--pg-edge); }
 
       /* ---------- the code export drawer ---------- */
       .drawer {
@@ -152,7 +165,7 @@
       }
       .drawer > summary {
         cursor: pointer; user-select: none; list-style: none;
-        padding: 8px 12px; font-size: 12px; font-weight: 600;
+        padding: 8px 12px; font-size: 13px; font-weight: 600;
         display: flex; align-items: center; gap: 8px; color: var(--pg-soft);
       }
       .drawer > summary::-webkit-details-marker { display: none; }
@@ -162,13 +175,13 @@
       .drawer__body { padding: 10px 12px; }
       .drawer pre {
         margin: 0; max-height: 190px; overflow: auto;
-        font-family: var(--pg-mono); font-size: 11px; line-height: 1.55;
+        font-family: var(--pg-mono); font-size: 12px; line-height: 1.55;
         color: var(--pg-ink); background: var(--pg-bg);
         border: 1px solid var(--pg-line); border-radius: 6px; padding: 9px 11px;
         white-space: pre; tab-size: 2;
       }
       .drawer__foot { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
-      .drawer__hint { font-size: 11px; color: var(--pg-soft); flex: 1; }
+      .drawer__hint { font-size: 12px; color: var(--pg-soft); flex: 1; }
 
       /* ---------- slot demo content ---------- */
       .demo-avatar {
@@ -250,9 +263,9 @@
       }
       .dlg__row { display: flex; justify-content: flex-end; gap: 8px; }
       .dlg__btn {
-        font: inherit; font-size: 12.5px; cursor: pointer;
+        font: inherit; font-size: 13px; cursor: pointer;
         padding: 7px 13px; border-radius: 7px;
-        border: 1px solid var(--pg-line);
+        border: 1px solid var(--pg-edge);
         background: var(--pg-bg); color: var(--pg-ink);
       }
       .dlg__btn:hover { border-color: var(--pg-soft); }
@@ -334,9 +347,9 @@
         Controls
       </button>
       <h1><code>&lt;ai-chat&gt;</code> playground</h1>
-      <span class="bar__note" id="pkgNote">every attribute, CSS variable, label &amp; slot — live</span>
+      <span class="bar__note" id="pkgNote">Change anything on the left, then copy the code</span>
       <div class="bar__spacer"></div>
-      <button class="act" id="pgTheme" title="Toggle the page theme (not the component's)">Page theme</button>
+      <button class="act" id="pgTheme" title="Toggle the page theme (not the component's)">Light or dark page</button>
     </div>
     <!-- Tap-outside-to-close for the mobile controls drawer. -->
     <div class="scrim" id="scrim"></div>
@@ -367,7 +380,7 @@
         </div>
 
         <details class="drawer" id="drawer">
-          <summary>Generated code — copy this into your app</summary>
+          <summary>The code for your app</summary>
           <div class="drawer__body">
             <pre id="codeOut"></pre>
             <div class="drawer__foot">
@@ -380,6 +393,8 @@
     </div>
 
     <script type="module">
+      import '@fontsource-variable/archivo/wdth.css';
+      import '@fontsource-variable/jetbrains-mono/wght.css';
       import '../src/index.ts';
       import { openAIAdapter, functionAdapter } from '../src/adapters/index.ts';
       import { SCENARIOS } from './scenarios.js';
@@ -553,7 +568,7 @@
           probeOllama();
         } else {
           chat.transport = mock;
-          setStatus('Mock transport — no setup needed.', 'ok');
+          setStatus('Demo. No setup needed.', 'ok');
         }
       }
 
@@ -569,7 +584,7 @@
             PANEL_CTX.installedModels = names;
             buildPanel($('panel'), PANEL_CTX);
           }
-          setStatus(names.length ? `Online — ${names.join(', ')}` : 'Online, but no models pulled.', 'ok');
+          setStatus(names.length ? `Online: ${names.join(', ')}` : 'Online, but no models pulled.', 'ok');
         } catch {
           setStatus(
             'Not reachable. Start it with:  $env:OLLAMA_ORIGINS="*"; ollama serve',
@@ -851,7 +866,7 @@
         logLines.unshift(`${t}  ${name}  ${d}`);
         logLines.length = Math.min(logLines.length, 40);
         const el = $('eventLog');
-        if (el) el.textContent = logLines.join('\n') || 'No events yet.';
+        if (el) el.textContent = logLines.join('\n') || 'Nothing yet. Send a message.';
       }
       for (const n of ['submit', 'message', 'error', 'new-chat', 'attach', 'attach-rejected', 'message-edit']) {
         chat.addEventListener('ai-chat:' + n, (e) => logEvent('ai-chat:' + n, e.detail));
