@@ -68,8 +68,8 @@ above.
 
 <script type="module">
   // Pin the version so a future release can't change your page unannounced.
-  import 'https://esm.sh/ai-chat-element@0.7.1';
-  import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.1';
+  import 'https://esm.sh/ai-chat-element@0.7.2';
+  import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.2';
 
   const chat = document.querySelector('ai-chat');
   // Local, keyless example: talk to Ollama running on your machine.

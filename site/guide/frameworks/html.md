@@ -14,8 +14,8 @@ No build step and no framework: load the package from a CDN and use the tag.
              style="display:block; height:600px"></ai-chat>
 
     <script type="module">
-      import 'https://esm.sh/ai-chat-element@0.7.1';
-      import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.1';
+      import 'https://esm.sh/ai-chat-element@0.7.2';
+      import { openAIAdapter } from 'https://esm.sh/ai-chat-element@0.7.2';
 
       const chat = document.querySelector('ai-chat');
 

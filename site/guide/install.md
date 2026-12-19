@@ -24,7 +24,7 @@ without you knowing:
 
 ```html
 <script type="module">
-  import 'https://esm.sh/ai-chat-element@0.7.1';
+  import 'https://esm.sh/ai-chat-element@0.7.2';
 </script>
 ```
 

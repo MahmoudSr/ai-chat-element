@@ -57,7 +57,7 @@ be made to look like the host product rather than like a widget.
 
 ## Capabilities and Constraints
 
-- Current version 0.7.1. Public surface: 95 CSS variables, 63 `::part()`
+- Current version 0.7.2. Public surface: 95 CSS variables, 63 `::part()`
   hooks, 19 slots, 45 labels, plus attributes, methods and events. Main bundle
   about 100 KB gzipped, adapters about 4 KB. License MPL-2.0.
 - Built-in adapters: `openAIAdapter` (OpenAI-compatible), `anthropicAdapter`,
